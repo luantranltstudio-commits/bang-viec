@@ -1754,7 +1754,7 @@ function openYtSetup(){YTD={};loadGIS().catch(()=>{});const o=location.origin;
     <li>Vào <b>console.cloud.google.com</b>, tạo project mới (tên gì cũng được).</li>
     <li><b>APIs & Services → Library</b>, tìm <b>YouTube Data API v3</b> → Enable.</li>
     <li><b>OAuth consent screen</b>: chọn External, điền tên app + email. Ở mục <b>Test users</b> thêm email Google quản lý các kênh.</li>
-    <li><b>Credentials → Create credentials → OAuth client ID</b>, loại <b>Web application</b>. Ở <b>Authorized JavaScript origins</b> thêm:<br><code>${esc(o)}</code>${o.includes('netlify')?'':'<br><code>https://silly-torrone-c51b79.netlify.app</code>'}</li>
+    <li><b>Credentials → Create credentials → OAuth client ID</b>, loại <b>Web application</b>. Ở <b>Authorized JavaScript origins</b> thêm:<br><code>${esc(o)}</code>${o.includes('github.io')?'':'<br><code>https://luantranltstudio-commits.github.io</code>'}</li>
     <li>Copy <b>Client ID</b> dán vào ô trên. (Client secret thì <b>không</b> cần, đừng dán.)</li></ol></details>
   <div class="row" style="margin-top:16px"><span class="spacer"></span><button class="btn" data-act="cClose">Huỷ</button><button class="btn pri" data-act="ytSave">Lưu & kết nối kênh</button></div>`;
   document.getElementById('cOv').classList.add('show');setTimeout(()=>{if(YTD&&!ytCfg().clientId)document.getElementById('yt-cid')?.focus()},30)}

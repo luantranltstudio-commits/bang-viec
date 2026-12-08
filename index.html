@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bảng việc – Quản lý dự án cá nhân</title>
+<title>LTA Manager</title>
 <meta name="theme-color" content="#4f46e5">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Bảng việc">
+<meta name="apple-mobile-web-app-title" content="LTA Manager">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -546,7 +546,7 @@ kbd{font:11px ui-monospace,monospace;background:#f3f4f6;border:1px solid #e5e7eb
 <div id="toast"></div>
 <div class="ov" id="aiOv"><div class="dlg" id="aiDlg"></div></div>
 <div class="ov" id="loginOv"><div class="dlg login">
-  <div style="font-size:20px;font-weight:800">📋 Bảng việc</div>
+  <div style="font-size:20px;font-weight:800">📋 LTA Manager</div>
   <p class="hint" style="font-size:13px">Đăng nhập để dữ liệu tự đồng bộ giữa laptop và điện thoại.</p>
   <input id="lg-email" type="email" placeholder="Email" autocomplete="username">
   <input id="lg-pass" type="password" placeholder="Mật khẩu (tối thiểu 6 ký tự)" autocomplete="current-password">
@@ -699,7 +699,7 @@ function renderSide(){
   const nToday=open.filter(t=>activeOn(t,TODAY)||isOverdue(t)).length, nOd=open.filter(isOverdue).length;
   const item=(v,ic,label,extra='')=>`<a class="${UI.view===v?'on':''}" data-act="go" data-v="${v}"><span class="ic">${ic}</span>${label}${extra}</a>`;
   document.getElementById('side').innerHTML=`
-  <div class="brand">📋 Bảng việc</div>
+  <div class="brand">📋 LTA Manager</div>
   <nav class="nav">
     ${item('brief','◉','Báo cáo',bossQs().length?`<span class="cnt r">${bossQs().length}</span>`:'')}
     ${item('dashboard','◧','Bảng dự án')}

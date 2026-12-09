@@ -2794,7 +2794,7 @@ function clOps(ops){const out=[],D=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')?s:'',str=(
     }}catch(e){out.push('⚠ lỗi '+o.op+': '+e.message)}});
   return out}
 let CLB=false;
-async function clFetch(){if(!USER||!sb||CLB||SYNC.dirty||DR)return;CLB=true;try{
+async function clFetch(){if(!USER||!sb||!SYNC.loaded||CLB||SYNC.dirty||DR)return;CLB=true;try{
   const {data,error}=await sb.from('claude_updates').select('id,item,created_at').order('id').limit(200);
   if(error||!data?.length)return;
   const cfg=clCfg(),names=new Set();let nIn=0;
@@ -2875,19 +2875,22 @@ Object.assign(ACT,{
 
 /* ============ Đồng bộ đám mây ============ */
 const CLOUD={url:'https://lvmrjgqvadztdipwnpxw.supabase.co',key:'sb_publishable_bQRprji4Tp_ht9v5biw5kQ_Ojh6L4Nk'};
-let sb=null,USER=null;const SYNC={state:'local',msg:'',timer:null,last:null,dirty:false};
+let sb=null,USER=null;const SYNC={state:'local',msg:'',timer:null,last:null,dirty:false,loaded:false,cloudN:0};
 function syncBadge(){return ({local:'💾 Chỉ lưu trên máy này',saving:'⏳ Đang lưu…',ok:'☁ Đã đồng bộ'+(USER?' · '+esc(USER.email):''),err:'⚠ Chưa đồng bộ được, đã lưu tạm trên máy'})[SYNC.state]+(SYNC.state==='err'&&SYNC.msg?` <span class="hint">(${esc(SYNC.msg)})</span>`:'')}
 function setSync(st,msg=''){SYNC.state=st;SYNC.msg=msg;const el=document.getElementById('syncSt');if(el)el.innerHTML=syncBadge()}
 function pushSoon(){if(!USER)return;SYNC.dirty=true;setSync('saving');clearTimeout(SYNC.timer);SYNC.timer=setTimeout(push,800)}
-async function push(){if(!USER)return;const ts=new Date().toISOString();
+async function push(){if(!USER)return;if(!SYNC.loaded){cloudPull();return}  // chưa tải bản trên mây thì không được ghi đè
+  if(SYNC.cloudN>=4&&S.projects.length<SYNC.cloudN/2&&!confirm(`Bản trên mây có ${SYNC.cloudN} dự án, máy này chỉ còn ${S.projects.length}. Ghi đè lên mây? (Bấm Huỷ nếu không chắc: dữ liệu trên mây được giữ nguyên.)`)){SYNC.dirty=false;SYNC.loaded=false;SYNC.last=null;cloudPull();return}
+  const ts=new Date().toISOString();
   const {error}=await sb.from('boards').upsert({user_id:USER.id,data:S,updated_at:ts});
   if(error){setSync('err',error.message);clearTimeout(SYNC.timer);SYNC.timer=setTimeout(push,15000);return}
-  SYNC.last=ts;SYNC.dirty=false;localStorage.setItem(KEY+'-synced',ts);setSync('ok')}
-async function cloudPull(){if(!USER||SYNC.dirty)return;
+  SYNC.last=ts;SYNC.dirty=false;SYNC.cloudN=S.projects.length;localStorage.setItem(KEY+'-synced',ts);setSync('ok')}
+async function cloudPull(){if(!USER||(SYNC.dirty&&SYNC.loaded))return;
   const {data,error}=await sb.from('boards').select('data,updated_at').eq('user_id',USER.id).maybeSingle();
   if(error){setSync('err',error.message);return}
-  if(!data){await push();return}
-  if(Date.parse(data.updated_at)!==Date.parse(SYNC.last||0)){PURGED=false;S=data.data;migrate();localStorage.setItem(KEY,JSON.stringify(S));
+  if(!data){SYNC.loaded=true;await push();return}
+  const first=!SYNC.loaded;SYNC.loaded=true;SYNC.dirty=false;SYNC.cloudN=(data.data?.projects||[]).length;
+  if(first||Date.parse(data.updated_at)!==Date.parse(SYNC.last||0)){PURGED=false;S=data.data;migrate();localStorage.setItem(KEY,JSON.stringify(S));
     SYNC.last=data.updated_at;localStorage.setItem(KEY+'-synced',data.updated_at);const a=document.activeElement;if(!DR&&!(a&&/INPUT|TEXTAREA/.test(a.tagName)))renderAll()}
   if(PURGED){PURGED=false;pushSoon();return}
   setSync('ok');clFetch()}
@@ -2916,7 +2919,7 @@ Object.assign(ACT,{
     const {data,error}=await sb.auth.signUp({email,password});if(error)return showLogin('Không tạo được: '+error.message);
     if(data.session)afterLogin(data.user);else showLogin('Đã tạo tài khoản. Mở email để bấm xác nhận, rồi quay lại đăng nhập.')},
   offline:()=>{localStorage.setItem(KEY+'-offline','1');hideLogin()},
-  logout:async()=>{if(!confirm('Đăng xuất? Dữ liệu vẫn nằm trên đám mây, đăng nhập lại là có.'))return;await sb.auth.signOut();USER=null;setSync('local');renderAll();showLogin()},
+  logout:async()=>{if(!confirm('Đăng xuất? Dữ liệu vẫn nằm trên đám mây, đăng nhập lại là có.'))return;await sb.auth.signOut();USER=null;SYNC.loaded=false;setSync('local');renderAll();showLogin()},
 });
 
 load();localStorage.setItem(KEY,JSON.stringify(S));renderAll();bootCloud();

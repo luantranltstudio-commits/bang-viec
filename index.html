@@ -1879,10 +1879,10 @@ function gcCode(){return new Promise((ok,no)=>{
   google.accounts.oauth2.initCodeClient({client_id:ytCfg().clientId,scope:GC_SCOPE,ux_mode:'popup',select_account:true,
     callback:r=>r.error?no(new Error(r.error_description||r.error)):ok(r.code),
     error_callback:e=>no(new Error(e.type==='popup_closed'?'Ông đã đóng cửa sổ Google':e.type==='popup_failed_to_open'?'Trình duyệt chặn cửa sổ Google, cho phép popup rồi thử lại':(e.message||e.type)))}).requestCode()})}
-async function gcConnect(){if(!(sb&&USER)){gcSync(false);return}   // chưa đăng nhập app → kiểu cũ (1 giờ)
+async function gcConnect(){if(!(sb&&USER)||localStorage.getItem(KEY+'-gcnosrv')){gcSync(false);return}   // chưa đăng nhập app, hoặc server chưa có secret → đọc lịch trực tiếp từ trình duyệt
   if(GC.busy)return;const p=gcCode();GC.busy=true;renderAll();if(YTD?.gcal)renderGcalDlg();
   try{const code=await p;await gcInvoke({action:'connect',code});const c=gcCfg();c.server=true;ytDropTok('_gcal');save();GC.busy=false;toast('📅 Đã bật tự đồng bộ Google Calendar');await gcSync(false)}
-  catch(e){toast('Google Calendar: '+e.message)}finally{GC.busy=false;renderAll();if(YTD?.gcal&&document.getElementById('cOv').classList.contains('show'))renderGcalDlg()}}
+  catch(e){if(/client_secret|chưa gọi được hàm gcal/i.test(e.message)){localStorage.setItem(KEY+'-gcnosrv','1');toast('📅 Chuyển sang đọc lịch trực tiếp. Ông bấm Kết nối lịch thêm 1 lần nữa nhé',6000)}else toast('Google Calendar: '+e.message)}finally{GC.busy=false;renderAll();if(YTD?.gcal&&document.getElementById('cOv').classList.contains('show'))renderGcalDlg()}}
 async function gcSync(silent){if(GC.busy)return;const server=gcServer();
   let tok=server?null:gcTok();const auth=server||tok?null:ytAuth(GC_SCOPE,gcCfg().on?'':'select_account');  // popup ngay trong cú bấm
   GC.busy=true;if(!silent)renderAll();

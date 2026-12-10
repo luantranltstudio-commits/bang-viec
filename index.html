@@ -2845,7 +2845,8 @@ function clOps(ops){const out=[],D=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')?s:'',str=(
       if('suggestions' in o)B.suggestions=(Array.isArray(o.suggestions)?o.suggestions:[]).slice(0,8).map(g=>typeof g==='string'?{t:str(g,300)}:{t:str(g.t||g.text,300),why:str(g.why||'',400)}).filter(g=>g.t);
       if('issues' in o)B.issues=(Array.isArray(o.issues)?o.issues:[]).slice(0,8).map(g=>typeof g==='string'?{t:str(g,300)}:{t:str(g.t||g.text,300),project:str(g.project||'',120)}).filter(g=>g.t);
       out.push('📋 cập nhật báo cáo');break}
-    case 'newsDay':{const r=nwPutDay(o);out.push(r);break}
+    case 'newsDay':{const r=nwPutDay(o);const q=newsCfg().req;if(q&&(q.st==='wait'||q.st==='run')){q.st='done';q.done=new Date().toISOString();q.msg=''}out.push(r);break}
+    case 'newsReq':{const N=newsCfg();N.req=N.req||{at:new Date().toISOString()};if(['wait','run','done','err'].includes(o.st))N.req.st=o.st;N.req.msg=clStr(o.msg||'',200);if(o.st==='done'||o.st==='err')N.req.done=new Date().toISOString();out.push('📰 yêu cầu tin: '+N.req.st);break}
     case 'newsTopic':{out.push(nwPutTopic(o));break}
     case 'vcProject':{out.push(vcPut(o));break}
     case 'vcAlert':{out.push(vcAlertPut(o));break}
@@ -3044,17 +3045,22 @@ function nwPutTopic(o){const N=newsCfg(),a=o.action||'add',str=clStr;let t=nwTop
   return '🏷 chủ đề '+t.name}
 // Gom tin trong một mục theo nhóm (tag), giữ thứ tự xuất hiện
 function nwGroups(l){const m=new Map();l.forEach(x=>{const k=(x.tag||'').trim();if(!m.has(k))m.set(k,[]);m.get(k).push(x)});return [...m]}
+function nwReqBtn(){const q=newsCfg().req,age=q?(Date.now()-Date.parse(q.at))/60000:1e9;
+  if(q&&q.st==='run'&&age<60)return `<button class="btn sm" disabled title="${esc(q.msg||'')}">⏳ Claude đang gom tin…</button>`;
+  if(q&&q.st==='wait'&&age<20)return `<button class="btn sm" disabled title="Chờ máy Mac nhận yêu cầu (máy phải đang bật)">⏳ Đã gửi yêu cầu…</button>`;
+  const tip=q?.st==='err'?'Lần trước lỗi: '+(q.msg||''):q?.st==='wait'?'Yêu cầu trước chưa được nhận (máy Mac tắt?), bấm lại':'Claude gom tin mới theo các chủ đề';
+  return `<button class="btn sm pri" data-act="nwReq" title="${esc(tip)}">↻ Cập nhật tin${q?.st==='err'||q?.st==='wait'?' ⚠':''}</button>`}
 function vNews(){const N=newsCfg(),ds=nwDates();if(!ds.includes(UI.nd))UI.nd=ds[0];const d=UI.nd,day=N.days[d],i=ds.indexOf(d);
   const r=new Set(N.read[d]||[]),tab=UI.nt&&day?.sec.some(s=>s.topic===UI.nt)?UI.nt:'';
-  const nav=`<button class="btn sm" data-act="nwDay" data-v="1" ${i<0||i>=ds.length-1?'disabled':''} title="Ngày trước">‹</button><button class="btn sm" data-act="nwDay" data-v="-1" ${i<=0?'disabled':''} title="Ngày sau">›</button>`;
+  const nav=nwReqBtn()+`<button class="btn sm" data-act="nwDay" data-v="1" ${i<0||i>=ds.length-1?'disabled':''} title="Ngày trước">‹</button><button class="btn sm" data-act="nwDay" data-v="-1" ${i<=0?'disabled':''} title="Ngày sau">›</button>`;
   const topics=`<details class="nw-top" ${!day?'open':''}><summary>⚙ Chủ đề và yêu cầu gom tin · ${N.topics.filter(t=>t.on!==false).length} đang gom ▾</summary>
-    <div class="hint" style="margin:0 0 6px">Mỗi sáng 7h Claude đọc danh sách này để gom tin. Ghi rõ muốn theo dõi gì, nguồn nào; tắt chủ đề thì sáng hôm sau không gom nữa. Cũng có thể nói với Claude Code: “theo dõi thêm tin về …”.</div>
+    <div class="hint" style="margin:0 0 6px">Mỗi lần bấm ↻ Cập nhật tin, Claude đọc danh sách này để gom tin. Ghi rõ muốn theo dõi gì, nguồn nào; tắt chủ đề thì lần sau không gom nữa. Cũng có thể nói với Claude Code: “theo dõi thêm tin về …”.</div>
     ${N.topics.map(t=>`<div class="nw-tp"><button class="sw" style="background:${t.c}" data-act="nwColor" data-id="${esc(t.id)}" title="Đổi màu"></button>
       <input value="${esc(t.name)}" data-nwt="${esc(t.id)}" data-k="name" placeholder="Tên chủ đề" aria-label="Tên chủ đề">
       <textarea data-nwt="${esc(t.id)}" data-k="req" placeholder="Muốn gom tin gì, ưu tiên nguồn nào, liên hệ tới việc gì…" aria-label="Yêu cầu gom tin">${esc(t.req||'')}</textarea>
       <div style="display:flex;gap:4px"><button class="tg sm ${t.on!==false?'on':''}" data-act="nwOn" data-id="${esc(t.id)}">${t.on!==false?'Đang gom':'Đã tắt'}</button><button class="iconbtn" data-act="nwDel" data-id="${esc(t.id)}" title="Xoá chủ đề">✕</button></div></div>`).join('')}
     <button class="btn sm" data-act="nwAdd" style="margin-top:10px">＋ Thêm chủ đề</button></details>`;
-  if(!day)return {title:'Tin tức',sub:'Claude gom mỗi sáng 7h theo chủ đề của ông',body:`<div class="nw"><div class="nw-empty">Chưa có bản tin nào. Sáng mai 7h Claude gom tin theo các chủ đề bên dưới.</div>${topics}</div>`};
+  if(!day)return {title:'Tin tức',sub:'Bấm ↻ Cập nhật tin, Claude gom theo chủ đề của ông',actions:nwReqBtn(),body:`<div class="nw"><div class="nw-empty">Chưa có bản tin nào. Bấm ↻ Cập nhật tin để Claude gom tin theo các chủ đề bên dưới.</div>${topics}</div>`};
   const tName=id=>nwTop(id)?.name||id;
   const item=(it,c,showTopic)=>{const on=r.has(it.id);return `<div class="nw-it ${on?'rd':''}">
     ${showTopic||it.hot?`<div class="nw-tag" style="color:${c}">${showTopic?esc(tName(it.topic))+(it.tag?' · '+esc(it.tag):''):''}${it.hot&&!showTopic?'<span class="st">★ đáng chú ý</span>':''}</div>`:''}
@@ -3077,6 +3083,7 @@ function vNews(){const N=newsCfg(),ds=nwDates();if(!ds.includes(UI.nd))UI.nd=ds[
     <div class="hint" style="margin-top:14px">Claude tóm tắt từ nhiều nguồn; giá có thể lệch giữa các nguồn. Không phải lời khuyên đầu tư.</div>
     ${topics}</div>`}}
 Object.assign(ACT,{
+  nwReq:()=>{newsCfg().req={at:new Date().toISOString(),st:'wait'};save();renderAll();toast('Đã gửi yêu cầu, Claude sẽ gom tin trong ít phút')},
   nwDay:el=>{const ds=nwDates(),k=ds.indexOf(UI.nd)+(+el.dataset.v);if(ds[k]){UI.nd=ds[k];renderAll();document.getElementById('view').scrollTop=0}},
   nwTab:el=>{UI.nt=el.dataset.v;renderAll()},
   nwRead:el=>{const N=newsCfg(),d=UI.nd,id=el.dataset.id,s=new Set(N.read[d]||[]);s.has(id)?s.delete(id):s.add(id);N.read[d]=[...s];save();renderAll()},

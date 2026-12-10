@@ -608,6 +608,8 @@ kbd{font:11px ui-monospace,monospace;background:#f3f4f6;border:1px solid #e5e7eb
 .vc-det{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px 18px;margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
 .vc-det h5{margin:0 0 3px;font-size:13px}.vc-det p{margin:0;font-size:13px;color:#374151}
 .vc-act{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.vc-lack{font-size:12.5px;color:#3730a3;background:#eef2ff;border-radius:6px;padding:6px 9px;margin-top:8px}.vc-lack .g{color:#374151;margin-top:3px}
+.vc-best .vc-card{border-top-color:#4f46e5;box-shadow:0 0 0 2px #c7d2fe}
 .vc-rule{font-size:13.5px;color:#374151;max-width:820px}.vc-rule li{margin:3px 0}
 .vc-th{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:8px 0}.vc-th input{width:64px;border:1px solid var(--line);border-radius:7px;padding:6px 8px;font-size:14px}
 @media(max-width:760px){.vc-key{grid-template-columns:repeat(5,minmax(0,1fr))}.vc-key>div{padding:8px 6px}.vc-key span{display:none}.vc-key i{float:none;display:block}}
@@ -3097,13 +3099,22 @@ const vcTot=p=>VC_K.reduce((n,[k])=>n+(+p.s?.[k]||0),0);
 function vcGate(p){const g=vcCfg().cfg.gate;return ['N','C'].filter(k=>(+p.s?.[k]||0)<g)}
 function vcGroup(p){if(p.pin==='watch')return 'watch';if(p.pin==='skip')return 'skip';const c=vcCfg().cfg,t=vcTot(p);
   if(p.scam||vcGate(p).length)return 'skip';return t>=c.watch?'watch':t>=c.review?'review':'skip'}
+function vcLack(p){const c=vcCfg().cfg,t=vcTot(p);
+  const weak=VC_K.map(([k,l,mx])=>({k,l,mx,v:+p.s?.[k]||0})).filter(x=>x.v<x.mx*0.7).sort((a,b)=>(b.mx-b.v)-(a.mx-a.v));
+  return {need:Math.max(0,c.watch-t),gate:vcGate(p).map(k=>({k,v:+p.s?.[k]||0,need:c.gate-(+p.s?.[k]||0)})),weak}}
+function vcBest(){return vcCfg().projects.filter(p=>!p.scam&&p.pin!=='skip'&&vcGroup(p)!=='watch').sort((a,b)=>(vcGate(a).length-vcGate(b).length)||(vcTot(b)-vcTot(a)))[0]||null}
+function vcLackHtml(p){const L=vcLack(p),n=VC_K.reduce((o,[k,l])=>(o[k]=l,o),{});if(vcGroup(p)==='watch')return '';
+  const parts=[];if(L.need)parts.push(`còn thiếu <b>${L.need} điểm</b> để vào Invest`);
+  L.gate.forEach(g=>parts.push(`<b>${g.k}</b> cần thêm ${g.need} điểm để qua ngưỡng cửa`));
+  const w=L.weak.filter(x=>!L.gate.some(g=>g.k===x.k)).slice(0,3);if(w.length)parts.push('yếu nhất: '+w.map(x=>`<b>${x.k}</b> ${x.v}/${x.mx}`).join(', '));
+  return `<div class="vc-lack">🎯 ${parts.join(' · ')||'chưa đủ điều kiện'}${p.gap?`<div class="g">Cần gì để lên: ${esc(p.gap)}</div>`:''}</div>`}
 const vcNewN=()=>vcCfg().alerts.filter(a=>!a.seen).length;
 function vcFind(r){const s=clN(r);if(!s)return null;return vcCfg().projects.find(p=>p.id===r||clN(p.sym)===s||clN(p.name)===s)||null}
 function vcPut(o){const V=vcCfg(),str=clStr,url=u=>/^https?:\/\//i.test(u||'')?str(u,600):'';const key=o.symbol||o.sym||o.name;if(!key)return '⚠ dự án thiếu tên';
   let p=vcFind(o.symbol||o.sym)||vcFind(o.name),isNew=!p;const was=p?vcGroup(p):'';
   if(!p){p={id:uid(),name:str(o.name||key,80),sym:str(o.symbol||o.sym||'',16).toUpperCase(),s:{},why:{},flags:[],src:[],news:[],added:TODAY};V.projects.push(p)}
   if(o.name)p.name=str(o.name,80);if(o.symbol||o.sym)p.sym=str(o.symbol||o.sym,16).toUpperCase();
-  ['cat','stage','eth'].forEach(k=>{if(o[k]!=null)p[k]=str(o[k],k==='eth'?500:60)});if(o.summary!=null)p.sum=str(o.summary,500);
+  ['cat','stage','eth'].forEach(k=>{if(o[k]!=null)p[k]=str(o[k],k==='eth'?500:60)});if(o.summary!=null)p.sum=str(o.summary,500);if(o.gap!=null)p.gap=str(o.gap,600);
   const sc=o.scores||{},wh=o.notes||o.why||{};VC_K.forEach(([k,,mx])=>{if(sc[k]!=null){const v=Math.round(+sc[k]);if(isFinite(v))p.s[k]=Math.max(0,Math.min(mx,v))}if(wh[k]!=null)p.why[k]=str(wh[k],600)});
   if(Array.isArray(o.flags))p.flags=o.flags.map(f=>str(f,200)).filter(Boolean).slice(0,6);if(o.scam!=null)p.scam=!!o.scam;
   if(Array.isArray(o.sources))p.src=o.sources.map(x=>({t:str(x?.t||x?.title,80),u:url(x?.u||x?.url)})).filter(x=>x.u).slice(0,8);
@@ -3122,6 +3133,7 @@ function vcCard(p){const g=vcGroup(p),t=vcTot(p),gate=vcGate(p),open=UI.vcOpen==
     <div class="vc-bars">${VC_K.map(([k,,mx])=>{const v=+p.s?.[k]||0;return `<div class="vc-b ${gate.includes(k)?'gate':''}" title="${esc(VC_K.find(x=>x[0]===k)[1])}"><b>${k}</b><span class="t"><i style="width:${v/mx*100}%;background:${VC_G[g].c}"></i></span><span class="v">${v}/${mx}</span></div>`}).join('')}</div>
     ${gate.length?`<div class="vc-fl">✕ ${gate.map(k=>k==='N'?'Nhu cầu':'Cộng đồng').join(' và ')} dưới ngưỡng ${vcCfg().cfg.gate}: loại, không cần phân tích tiếp</div>`:''}
     ${p.scam?'<div class="vc-fl">⚠ Có dấu hiệu lừa đảo</div>':''}${(p.flags||[]).length?`<div class="vc-fl">⚠ ${p.flags.map(esc).join(' · ')}</div>`:''}
+    ${vcLackHtml(p)}
     ${p.eth?`<div class="vc-eth"><b>So với Ethereum:</b> ${esc(p.eth)}</div>`:''}
     ${n?`<div class="vc-nw">📰 ${dm(n.d)} · ${n.u?`<a href="${esc(n.u)}" target="_blank" rel="noopener">${esc(n.t)}</a>`:esc(n.t)}</div>`:''}
     ${open?`<div class="vc-det">${VC_K.map(([k,l,mx])=>`<div><h5>${k} · ${l} (${+p.s?.[k]||0}/${mx})</h5><p>${esc(p.why?.[k]||'Chưa có nhận xét.')}</p></div>`).join('')}
@@ -3134,12 +3146,13 @@ function vcCard(p){const g=vcGroup(p),t=vcTot(p),gate=vcGate(p),open=UI.vcOpen==
   </div>`}
 function vVc(){const V=vcCfg(),c=V.cfg,by=g=>V.projects.filter(p=>vcGroup(p)===g).sort((a,b)=>vcTot(b)-vcTot(a)),al=V.alerts.filter(a=>!a.seen);
   const nm=a=>{const p=V.projects.find(x=>x.id===a.pid);return p?`<a href="#" data-act="vcOpen" data-id="${p.id}"><b>${esc(p.name)}</b></a>`:`<b>${esc(a.name||'')}</b>`};
-  const w=by('watch'),r=by('review'),s=by('skip');
+  const w=by('watch'),best=w.length?null:vcBest(),r=by('review').filter(p=>p!==best),s=by('skip').filter(p=>p!==best);
   return {title:'VC MAN',sub:`Chấm điểm dự án crypto · Invest từ ${c.watch} điểm, N và C phải đạt ${c.gate}`,body:`<div class="vc">
     ${al.length?`<div class="vc-al"><h3>🔔 Mới phát hiện</h3>${al.map(a=>`<div class="r"><span class="d">${dm(a.d)}</span><div>${nm(a)} · ${esc(a.t)}</div><button class="btn sm" data-act="vcSeen" data-id="${a.id}">Đã xem</button></div>`).join('')}</div>`:''}
     <div class="vc-key">${VC_K.map(([k,l,mx])=>`<div title="${esc(VC_K.find(x=>x[0]===k)[3])}"><b>${k}</b><i>${mx}</i><span>${l}</span></div>`).join('')}</div>
     <div class="vc-h2" style="color:${VC_G.watch.c}">📈 ${VC_G.watch.l} <span class="n">${w.length}</span></div>
-    ${w.length?`<div class="vc-grid">${w.map(vcCard).join('')}</div>`:'<div class="nw-empty">Chưa có dự án nào đạt chuẩn. Mỗi sáng Claude lọc các dự án xuất hiện trong tin crypto, dự án nào qua được khung VC MAN sẽ hiện ở đây và báo ở mục 🔔.</div>'}
+    ${w.length?`<div class="vc-grid">${w.map(vcCard).join('')}</div>`:`<div class="nw-empty" style="padding:16px">Chưa có dự án nào đạt chuẩn.${best?' Dưới đây là dự án điểm cao nhất hiện có và còn thiếu gì để theo dõi.':' Mỗi sáng Claude lọc dự án từ tin crypto; dự án nào qua được khung VC MAN sẽ hiện ở đây và báo ở mục 🔔.'}</div>`}
+    ${best?`<div class="vc-h2" style="color:#4f46e5">⭐ Gần đạt nhất <span class="n">${vcTot(best)}/100</span></div><div class="vc-grid vc-best">${vcCard(best)}</div>`:''}
     ${r.length?`<div class="vc-h2" style="color:${VC_G.review.c}">🔍 ${VC_G.review.l} <span class="n">${r.length}</span></div><div class="vc-grid">${r.map(vcCard).join('')}</div>`:''}
     ${s.length?`<details class="nw-top" ${s.some(p=>p.id===UI.vcOpen)?'open':''}><summary>✕ ${VC_G.skip.l} · ${s.length} dự án ▾</summary><div class="vc-grid">${s.map(vcCard).join('')}</div></details>`:''}
     <details class="nw-top"><summary>⚙ Nguyên tắc VC MAN ▾</summary><div class="vc-rule">

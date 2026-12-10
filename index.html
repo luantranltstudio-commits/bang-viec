@@ -612,6 +612,8 @@ kbd{font:11px ui-monospace,monospace;background:#f3f4f6;border:1px solid #e5e7eb
 .vc-act{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .vc-lack{font-size:12.5px;color:#3730a3;background:#eef2ff;border-radius:6px;padding:6px 9px;margin-top:8px}.vc-lack .g{color:#374151;margin-top:3px}
 .vc-best .vc-card{border-top-color:#4f46e5;box-shadow:0 0 0 2px #c7d2fe}
+.vc-ls{font-size:10.5px;font-weight:700;color:#92400e;background:#fef3c7;border-radius:4px;padding:1px 5px;margin-left:6px;white-space:nowrap}
+.vc-lf{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}.vc-lf button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;font-size:12.5px;cursor:pointer}.vc-lf button.on{background:#111827;color:#fff;border-color:#111827}
 .vc-rule{font-size:13.5px;color:#374151;max-width:820px}.vc-rule li{margin:3px 0}
 .vc-th{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:8px 0}.vc-th input{width:64px;border:1px solid var(--line);border-radius:7px;padding:6px 8px;font-size:14px}
 @media(max-width:760px){.vc-key{grid-template-columns:repeat(5,minmax(0,1fr))}.vc-key>div{padding:8px 6px}.vc-key span{display:none}.vc-key i{float:none;display:block}}
@@ -3118,7 +3120,7 @@ function vcPut(o){const V=vcCfg(),str=clStr,url=u=>/^https?:\/\//i.test(u||'')?s
   let p=vcFind(o.symbol||o.sym)||vcFind(o.name),isNew=!p;const was=p?vcGroup(p):'';
   if(!p){p={id:uid(),name:str(o.name||key,80),sym:str(o.symbol||o.sym||'',16).toUpperCase(),s:{},why:{},flags:[],src:[],news:[],added:TODAY};V.projects.push(p)}
   if(o.name)p.name=str(o.name,80);if(o.symbol||o.sym)p.sym=str(o.symbol||o.sym,16).toUpperCase();
-  ['cat','stage','eth'].forEach(k=>{if(o[k]!=null)p[k]=str(o[k],k==='eth'?500:60)});if(o.summary!=null)p.sum=str(o.summary,500);if(o.gap!=null)p.gap=str(o.gap,600);
+  ['cat','stage','eth'].forEach(k=>{if(o[k]!=null)p[k]=str(o[k],k==='eth'?500:60)});if(o.summary!=null)p.sum=str(o.summary,500);if(o.gap!=null)p.gap=str(o.gap,600);if(Array.isArray(o.lists))p.lists=o.lists.map(x=>({n:str(x?.n||x,24),r:+x?.r||0})).filter(x=>x.n).slice(0,6);
   const sc=o.scores||{},wh=o.notes||o.why||{};VC_K.forEach(([k,,mx])=>{if(sc[k]!=null){const v=Math.round(+sc[k]);if(isFinite(v))p.s[k]=Math.max(0,Math.min(mx,v))}if(wh[k]!=null)p.why[k]=str(wh[k],600)});
   if(Array.isArray(o.flags))p.flags=o.flags.map(f=>str(f,200)).filter(Boolean).slice(0,6);if(o.scam!=null)p.scam=!!o.scam;
   if(Array.isArray(o.sources))p.src=o.sources.map(x=>({t:str(x?.t||x?.title,80),u:url(x?.u||x?.url)})).filter(x=>x.u).slice(0,8);
@@ -3132,7 +3134,7 @@ function vcDelOp(o){const V=vcCfg(),p=vcFind(o.project||o.symbol||o.name);if(!p)
   V.projects=V.projects.filter(x=>x!==p);V.alerts=V.alerts.filter(a=>a.pid!==p.id);return '✕ '+p.name}
 function vcCard(p){const g=vcGroup(p),t=vcTot(p),gate=vcGate(p),open=UI.vcOpen===p.id,n=p.news?.[0];
   return `<div class="vc-card ${open?'open':''}" style="--vc:${VC_G[g].c}" ${open?'':`data-act="vcOpen" data-id="${p.id}"`}>
-    <div class="vc-top"><b>${esc(p.name)}</b>${p.sym?`<span class="sy">${esc(p.sym)}</span>`:''}${p.cat?`<span class="sy" style="font-weight:500">· ${esc(p.cat)}</span>`:''}<span class="vc-tot">${t}<small>/100</small></span></div>
+    <div class="vc-top"><b>${esc(p.name)}</b>${p.sym?`<span class="sy">${esc(p.sym)}</span>`:''}${p.cat?`<span class="sy" style="font-weight:500">· ${esc(p.cat)}</span>`:''}${(p.lists||[]).map(l=>`<span class="vc-ls">${esc(l.n)}${l.r?' #'+l.r:''}</span>`).join('')}<span class="vc-tot">${t}<small>/100</small></span></div>
     ${p.sum?`<div class="vc-sm">${esc(p.sum)}</div>`:'<div class="vc-sm"></div>'}
     <div class="vc-bars">${VC_K.map(([k,,mx])=>{const v=+p.s?.[k]||0;return `<div class="vc-b ${gate.includes(k)?'gate':''}" title="${esc(VC_K.find(x=>x[0]===k)[1])}"><b>${k}</b><span class="t"><i style="width:${v/mx*100}%;background:${VC_G[g].c}"></i></span><span class="v">${v}/${mx}</span></div>`}).join('')}</div>
     ${gate.length?`<div class="vc-fl">✕ ${gate.map(k=>k==='N'?'Nhu cầu':'Cộng đồng').join(' và ')} dưới ngưỡng ${vcCfg().cfg.gate}: loại, không cần phân tích tiếp</div>`:''}
@@ -3148,12 +3150,14 @@ function vcCard(p){const g=vcGroup(p),t=vcTot(p),gate=vcGate(p),open=UI.vcOpen==
         ${g!=='watch'?`<button class="btn sm" data-act="vcPin" data-id="${p.id}" data-v="watch">＋ Đưa vào Invest</button>`:''}${g!=='skip'?`<button class="btn sm" data-act="vcPin" data-id="${p.id}" data-v="skip">Loại</button>`:''}
         ${p.pin?`<button class="btn sm" data-act="vcPin" data-id="${p.id}" data-v="">Theo điểm</button>`:''}<button class="btn sm" data-act="vcDel" data-id="${p.id}">Xoá</button><button class="btn sm pri" data-act="vcOpen" data-id="">Thu gọn</button></div>`:''}
   </div>`}
-function vVc(){const V=vcCfg(),c=V.cfg,by=g=>V.projects.filter(p=>vcGroup(p)===g).sort((a,b)=>vcTot(b)-vcTot(a)),al=V.alerts.filter(a=>!a.seen);
+function vcLists(){const m={};vcCfg().projects.forEach(p=>(p.lists||[]).forEach(l=>{m[l.n]=(m[l.n]||0)+1}));return m}
+function vVc(){const V=vcCfg(),c=V.cfg,LS=vcLists(),lf=LS[UI.vcList]?UI.vcList:'',inL=p=>!lf||(p.lists||[]).some(l=>l.n===lf),by=g=>V.projects.filter(p=>vcGroup(p)===g&&inL(p)).sort((a,b)=>vcTot(b)-vcTot(a)),al=V.alerts.filter(a=>!a.seen);
   const nm=a=>{const p=V.projects.find(x=>x.id===a.pid);return p?`<a href="#" data-act="vcOpen" data-id="${p.id}"><b>${esc(p.name)}</b></a>`:`<b>${esc(a.name||'')}</b>`};
   const w=by('watch'),best=w.length?null:vcBest(),r=by('review').filter(p=>p!==best),s=by('skip').filter(p=>p!==best);
   return {title:'VC MAN',sub:`Chấm điểm dự án crypto · Invest từ ${c.watch} điểm, N và C phải đạt ${c.gate}`,body:`<div class="vc">
     ${al.length?`<div class="vc-al"><h3>🔔 Mới phát hiện</h3>${al.map(a=>`<div class="r"><span class="d">${dm(a.d)}</span><div>${nm(a)} · ${esc(a.t)}</div><button class="btn sm" data-act="vcSeen" data-id="${a.id}">Đã xem</button></div>`).join('')}</div>`:''}
     <div class="vc-key">${VC_K.map(([k,l,mx])=>`<div title="${esc(VC_K.find(x=>x[0]===k)[3])}"><b>${k}</b><i>${mx}</i><span>${l}</span></div>`).join('')}</div>
+    ${Object.keys(LS).length?`<div class="vc-lf"><button class="${lf?'':'on'}" data-act="vcList" data-l="">Tất cả · ${V.projects.length}</button>${Object.entries(LS).map(([n,k])=>{const ok=V.projects.filter(p=>(p.lists||[]).some(l=>l.n===n)&&vcGroup(p)==='watch').length;return `<button class="${lf===n?'on':''}" data-act="vcList" data-l="${esc(n)}">${esc(n)} · ${k} coin · <b>${ok} đạt chuẩn</b></button>`}).join('')}</div>`:''}
     <div class="vc-h2" style="color:${VC_G.watch.c}">📈 ${VC_G.watch.l} <span class="n">${w.length}</span></div>
     ${w.length?`<div class="vc-grid">${w.map(vcCard).join('')}</div>`:`<div class="nw-empty" style="padding:16px">Chưa có dự án nào đạt chuẩn.${best?' Dưới đây là dự án điểm cao nhất hiện có và còn thiếu gì để theo dõi.':' Mỗi sáng Claude lọc dự án từ tin crypto; dự án nào qua được khung VC MAN sẽ hiện ở đây và báo ở mục 🔔.'}</div>`}
     ${best?`<div class="vc-h2" style="color:#4f46e5">⭐ Gần đạt nhất <span class="n">${vcTot(best)}/100</span></div><div class="vc-grid vc-best">${vcCard(best)}</div>`:''}
@@ -3167,6 +3171,7 @@ function vVc(){const V=vcCfg(),c=V.cfg,by=g=>V.projects.filter(p=>vcGroup(p)===g
     <div class="hint" style="margin-top:16px">Claude chấm theo khung VC MAN từ thông tin công khai; điểm là phân tích để lọc dự án, không phải lời khuyên mua bán hay phân bổ vốn.</div>
   </div>`}}
 Object.assign(ACT,{
+  vcList:el=>{UI.vcList=el.dataset.l||'';renderAll()},
   vcOpen:el=>{UI.vcOpen=el.dataset.id||null;if(UI.view!=='vc')UI.view='vc';renderAll()},
   vcSeen:el=>{const a=vcCfg().alerts.find(x=>x.id===el.dataset.id);if(a){a.seen=true;save();renderAll()}},
   vcPin:el=>{const p=vcCfg().projects.find(x=>x.id===el.dataset.id);if(!p)return;p.pin=el.dataset.v||'';save();renderAll()},

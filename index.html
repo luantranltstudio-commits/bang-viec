@@ -564,15 +564,17 @@ kbd{font:11px ui-monospace,monospace;background:#f3f4f6;border:1px solid #e5e7eb
 .nw-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;align-items:start}
 .nw-sec{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .nw-slab{padding:12px 16px;color:#fff}.nw-slab h3{margin:0;font-size:16px}.nw-slab p{margin:3px 0 0;font-size:12.5px;opacity:.92}
-.nw-sec .nw-it{padding-left:16px;padding-right:56px}
-.nw-it{position:relative;padding:13px 52px 13px 0;border-bottom:1px solid var(--line)}.nw-it:last-child{border-bottom:0}
+.nw-sec .nw-it{padding-left:18px;padding-right:58px}
+.nw-gh{display:flex;align-items:center;gap:8px;padding:9px 18px;font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;background:#f8f9fb;border-bottom:1px solid var(--line);border-top:1px solid var(--line)}.nw-grp:first-child .nw-gh{border-top:0}
+.nw-gh .c{font-weight:700;color:var(--muted);letter-spacing:0}
+.nw-it{position:relative;padding:14px 52px 14px 0;border-bottom:1px solid #f0f1f3}.nw-it:last-child{border-bottom:0}
 .nw-it.rd{opacity:.45}
-.nw-it .tg{font-size:12px;font-weight:700}.nw-it .tg .st{color:#b45309;margin-left:6px}
-.nw-it h4{margin:2px 0 5px;font-size:15px;line-height:1.35}
-.nw-it p{margin:0 0 7px;font-size:13.5px;color:#374151}
-.nw-it .im{font-size:13px;background:#f6f7f9;border-radius:6px;padding:6px 9px;margin-bottom:6px}
+.nw-it .nw-tag{font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;margin-bottom:2px}.nw-it .nw-tag .st{color:#b45309;margin-left:0;text-transform:none;letter-spacing:0;border:0;background:none;padding:0;font-size:12px}
+.nw-it h4{margin:0 0 6px;font-size:16px;line-height:1.35;color:#111827}
+.nw-it p{margin:0 0 8px;font-size:14px;line-height:1.55;color:#4b5563}
+.nw-it .im{font-size:13.5px;line-height:1.5;color:#111827;border-left:3px solid;padding:2px 0 2px 10px;margin:0 0 7px}.nw-it .im b{font-weight:700}
 .nw-it .sr{font-size:12px;color:var(--muted)}.nw-it .sr a{color:inherit;font-weight:600}
-.nw-ck{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:50%;border:2px solid var(--line);background:#fff;display:grid;place-items:center;padding:0}
+.nw-ck{position:absolute;right:14px;top:14px;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:#fff;display:grid;place-items:center;padding:0}
 .nw-ck svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;opacity:.2}.rd .nw-ck{border-color:currentColor}.rd .nw-ck svg{opacity:1}
 .nw-top{margin-top:22px}.nw-top>summary{cursor:pointer;font-weight:600;color:#4b5563;list-style:none;padding:8px 0}.nw-top>summary::-webkit-details-marker{display:none}
 .nw-tp{display:grid;grid-template-columns:auto minmax(0,13em) minmax(0,1fr) auto;gap:8px 10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -3038,6 +3040,8 @@ function nwPutTopic(o){const N=newsCfg(),a=o.action||'add',str=clStr;let t=nwTop
   if(!t){if(!str(o.name,60))return '⚠ chủ đề thiếu tên';t=nwNew(o.name)}else if(o.newName)t.name=str(o.newName,60);
   if(o.req!=null)t.req=str(o.req,1500);if(o.on!=null)t.on=!!o.on;if(/^#[0-9a-f]{6}$/i.test(o.color||''))t.c=o.color;
   return '🏷 chủ đề '+t.name}
+// Gom tin trong một mục theo nhóm (tag), giữ thứ tự xuất hiện
+function nwGroups(l){const m=new Map();l.forEach(x=>{const k=(x.tag||'').trim();if(!m.has(k))m.set(k,[]);m.get(k).push(x)});return [...m]}
 function vNews(){const N=newsCfg(),ds=nwDates();if(!ds.includes(UI.nd))UI.nd=ds[0];const d=UI.nd,day=N.days[d],i=ds.indexOf(d);
   const r=new Set(N.read[d]||[]),tab=UI.nt&&day?.sec.some(s=>s.topic===UI.nt)?UI.nt:'';
   const nav=`<button class="btn sm" data-act="nwDay" data-v="1" ${i<0||i>=ds.length-1?'disabled':''} title="Ngày trước">‹</button><button class="btn sm" data-act="nwDay" data-v="-1" ${i<=0?'disabled':''} title="Ngày sau">›</button>`;
@@ -3051,9 +3055,9 @@ function vNews(){const N=newsCfg(),ds=nwDates();if(!ds.includes(UI.nd))UI.nd=ds[
   if(!day)return {title:'Tin tức',sub:'Claude gom mỗi sáng 7h theo chủ đề của ông',body:`<div class="nw"><div class="nw-empty">Chưa có bản tin nào. Sáng mai 7h Claude gom tin theo các chủ đề bên dưới.</div>${topics}</div>`};
   const tName=id=>nwTop(id)?.name||id;
   const item=(it,c,showTopic)=>{const on=r.has(it.id);return `<div class="nw-it ${on?'rd':''}">
-    <div class="tg" style="color:${c}">${showTopic?esc(tName(it.topic))+' · ':''}${esc(it.tag)}${it.hot&&!showTopic?'<span class="st">★ đáng chú ý</span>':''}</div>
+    ${showTopic||it.hot?`<div class="nw-tag" style="color:${c}">${showTopic?esc(tName(it.topic))+(it.tag?' · '+esc(it.tag):''):''}${it.hot&&!showTopic?'<span class="st">★ đáng chú ý</span>':''}</div>`:''}
     <h4>${esc(it.title)}</h4>${it.body?`<p>${esc(it.body)}</p>`:''}
-    ${it.impact?`<div class="im"><b>${it.topic==='am-thanh'?'Với mình':'Ý nghĩa'}:</b> ${esc(it.impact)}</div>`:''}
+    ${it.impact?`<div class="im" style="border-color:${c}"><b>${it.topic==='am-thanh'?'Với mình':'Ý nghĩa'}:</b> ${esc(it.impact)}</div>`:''}
     ${it.url?`<div class="sr">Nguồn: <a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.source||'link')}</a></div>`:''}
     <button class="nw-ck" style="color:${c}" data-act="nwRead" data-id="${esc(it.id)}" aria-pressed="${on}" aria-label="Đánh dấu đã đọc"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>`};
   const secs=day.sec.filter(s=>!tab||s.topic===tab),hot=tab?[]:nwItems(day).filter(x=>x.hot),un=l=>l.filter(x=>!r.has(x.id)).length;
@@ -3062,7 +3066,7 @@ function vNews(){const N=newsCfg(),ds=nwDates();if(!ds.includes(UI.nd))UI.nd=ds[
   const mk=secs.flatMap(s=>s.markers.map(m=>`<div><small><i style="background:${nwCol(s.topic)}"></i>${esc(m.label)}</small><b>${esc(m.value)}</b>${m.change?`<em class="${m.dir}">${esc(m.change)}</em>`:''}</div>`)).join('');
   const tabs=`<div class="nw-tabs"><button class="${!tab?'on':''}" data-act="nwTab" data-v="">Tất cả <span class="c">${un(nwItems(day))||''}</span></button>${day.sec.map(s=>`<button class="${tab===s.topic?'on':''}" data-act="nwTab" data-v="${esc(s.topic)}"><i class="dot" style="background:${nwCol(s.topic)}"></i>${esc(tName(s.topic))} <span class="c">${un(s.items)||''}</span></button>`).join('')}</div>`;
   const cols=secs.map(s=>{const c=nwCol(s.topic),its=s.items.filter(x=>tab||!x.hot);
-    return `<div class="nw-sec"><div class="nw-slab" style="background:${c}"><h3>${esc(tName(s.topic))}</h3>${s.summary?`<p>${esc(s.summary)}</p>`:''}</div>${its.map(x=>item({...x,topic:s.topic},c,false)).join('')||'<div class="hint" style="padding:12px 16px">Tin của mục này nằm ở khung Đáng chú ý phía trên.</div>'}</div>`}).join('');
+    return `<div class="nw-sec"><div class="nw-slab" style="background:${c}"><h3>${esc(tName(s.topic))}</h3>${s.summary?`<p>${esc(s.summary)}</p>`:''}</div>${nwGroups(its).map(([g,l])=>`<div class="nw-grp">${g?`<div class="nw-gh" style="color:${c}">${esc(g)} <span class="c">${l.length}</span></div>`:''}${l.map(x=>item({...x,topic:s.topic},c,false)).join('')}</div>`).join('')||'<div class="hint" style="padding:12px 16px">Tin của mục này nằm ở khung Đáng chú ý phía trên.</div>'}</div>`}).join('');
   return {title:'Tin tức',sub:`${nwFmt(d)}${day.at?' · Claude gom lúc '+esc(day.at.slice(-5)):''}`,actions:nav,body:`<div class="nw">
     <div class="nw-ov"><div class="hl">${esc(day.overview||'')}</div><div class="nw-pg">${prog}</div></div>
     ${mk?`<div class="nw-mk">${mk}</div>`:''}${tabs}

@@ -543,6 +543,44 @@ kbd{font:11px ui-monospace,monospace;background:#f3f4f6;border:1px solid #e5e7eb
 .sidemore>summary::-webkit-details-marker{display:none}
 .area-h.tgl{cursor:pointer}.area-h .ac{margin-left:4px;font-size:11px;color:var(--muted);font-weight:500}
 @media(max-width:1000px){.bgrid{grid-template-columns:1fr}.inbox{position:static;order:-1}.bhero{flex-direction:column;align-items:stretch}.pr2{grid-template-columns:1fr}.pr2 .mi{text-align:left}}
+/* Tin tức */
+.nw{max-width:1240px}
+.nw-ov{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(220px,1fr);gap:16px 28px;align-items:start}
+.nw-ov .hl{font-size:17px;line-height:1.5;font-weight:500;color:#111827}
+.nw-pg{display:grid;gap:8px}
+.nw-pg .r{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:12.5px;cursor:pointer}
+.nw-pg .b{height:8px;background:#eceef1;border-radius:4px;overflow:hidden}.nw-pg .b i{display:block;height:100%;border-radius:4px}
+.nw-pg .n{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.nw-mk{display:flex;flex-wrap:wrap;margin:14px 0 4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#fff}
+.nw-mk>div{flex:1 1 9em;padding:10px 14px;border-right:1px solid var(--line)}.nw-mk>div:last-child{border-right:0}
+.nw-mk small{display:block;font-size:12px;color:var(--muted)}.nw-mk small i{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:5px;vertical-align:1px}
+.nw-mk b{font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}.nw-mk em{font-style:normal;font-size:12px;font-weight:700;margin-left:5px;white-space:nowrap;color:var(--muted)}
+.nw-mk em.up{color:#15803d}.nw-mk em.down{color:#c2410c}
+.nw-tabs{display:flex;gap:4px;flex-wrap:wrap;margin:16px 0 12px}
+.nw-tabs button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 13px;font-weight:600;color:#4b5563;display:flex;align-items:center;gap:6px}
+.nw-tabs button.on{background:#111827;color:#fff;border-color:#111827}.nw-tabs button .c{font-size:11px;font-weight:700;opacity:.75}
+.nw-hot{border:1px solid #fde68a;background:#fffbeb;border-radius:var(--r);padding:4px 16px 0;margin-bottom:18px}
+.nw-hot>h3{margin:10px 0 2px;font-size:14px;color:#92400e}
+.nw-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;align-items:start}
+.nw-sec{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.nw-slab{padding:12px 16px;color:#fff}.nw-slab h3{margin:0;font-size:16px}.nw-slab p{margin:3px 0 0;font-size:12.5px;opacity:.92}
+.nw-sec .nw-it{padding-left:16px;padding-right:56px}
+.nw-it{position:relative;padding:13px 52px 13px 0;border-bottom:1px solid var(--line)}.nw-it:last-child{border-bottom:0}
+.nw-it.rd{opacity:.45}
+.nw-it .tg{font-size:12px;font-weight:700}.nw-it .tg .st{color:#b45309;margin-left:6px}
+.nw-it h4{margin:2px 0 5px;font-size:15px;line-height:1.35}
+.nw-it p{margin:0 0 7px;font-size:13.5px;color:#374151}
+.nw-it .im{font-size:13px;background:#f6f7f9;border-radius:6px;padding:6px 9px;margin-bottom:6px}
+.nw-it .sr{font-size:12px;color:var(--muted)}.nw-it .sr a{color:inherit;font-weight:600}
+.nw-ck{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:50%;border:2px solid var(--line);background:#fff;display:grid;place-items:center;padding:0}
+.nw-ck svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;opacity:.2}.rd .nw-ck{border-color:currentColor}.rd .nw-ck svg{opacity:1}
+.nw-top{margin-top:22px}.nw-top>summary{cursor:pointer;font-weight:600;color:#4b5563;list-style:none;padding:8px 0}.nw-top>summary::-webkit-details-marker{display:none}
+.nw-tp{display:grid;grid-template-columns:auto minmax(0,13em) minmax(0,1fr) auto;gap:8px 10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.nw-tp input,.nw-tp textarea{border:1px solid var(--line);border-radius:7px;padding:7px 9px;background:#fff;width:100%;font-size:13.5px}
+.nw-tp textarea{min-height:56px;resize:vertical}
+.nw-tp .sw{width:22px;height:22px;border-radius:6px;border:0;margin-top:7px}
+.nw-empty{background:#fff;border:1px dashed var(--line);border-radius:var(--r);padding:28px;text-align:center;color:var(--muted)}
+@media(max-width:760px){.nw-ov{grid-template-columns:1fr}.nw-tp{grid-template-columns:auto minmax(0,1fr) auto}.nw-tp textarea{grid-column:1/-1}.nw-cols{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -606,7 +644,7 @@ function purgeContent(){if(SHOW_CONTENT)return false;const pids=new Set(S.projec
   const had=S.channels.length||S.contents.length||pids.size||S.tasks.some(t=>t.contentId);if(!had)return false;
   S.tasks=S.tasks.filter(t=>!pids.has(t.projectId)&&!t.contentId);S.phases=S.phases.filter(h=>!pids.has(h.projectId));
   S.projects=S.projects.filter(p=>!pids.has(p.id));S.channels=[];S.contents=[];PURGED=true;return true}
-function migrate(){const old={high:2,med:3,low:4};S.channels=S.channels||[];S.contents=S.contents||[];S.yt=S.yt||{clientId:''};S.gcal=S.gcal||{on:false,cals:[],syncedAt:''};S.gcal.events=S.gcal.events||[];S.maps=S.maps||[];clCfg();
+function migrate(){const old={high:2,med:3,low:4};S.channels=S.channels||[];S.contents=S.contents||[];S.yt=S.yt||{clientId:''};S.gcal=S.gcal||{on:false,cals:[],syncedAt:''};S.gcal.events=S.gcal.events||[];S.maps=S.maps||[];clCfg();newsCfg();
   // Bản cũ: sự kiện Google Calendar thành việc → giờ chuyển thành sự kiện nền
   {const gt=S.tasks.filter(t=>t.gcalId);if(gt.length){const ev=S.gcal.events,gone=new Set(gt.map(t=>t.id));
     gt.forEach(t=>{if(!ev.some(e=>e.id===t.gcalId))ev.push({id:t.gcalId,cal:t.gcalCal||'',title:t.title,start:t.start||t.end,end:t.end||t.start,time:t.time||'',projectId:t.projectId||'',manual:!!t.projectId,areaId:t.areaId})});
@@ -715,6 +753,7 @@ function renderSide(){
   <div class="brand">📋 LTA Manager</div>
   <nav class="nav">
     ${item('brief','◉','Báo cáo',bossQs().length?`<span class="cnt r">${bossQs().length}</span>`:'')}
+    ${item('news','📰','Tin tức',(n=>n?`<span class="cnt">${n}</span>`:'')(nwBadge()))}
     ${item('dashboard','◧','Bảng dự án')}
     <details class="sidemore" ${['pipeline','roadmap','maps','map'].includes(UI.view)?'open':''}><summary>⋯ Xem kiểu khác</summary>
     ${item('pipeline','▦','Theo chặng')}
@@ -927,7 +966,7 @@ function vProject(){
 function renderAll(){
   const g=document.querySelector('.gantt'),prev=g?{l:g.scrollLeft,t:g.scrollTop,k:g.dataset.key}:null,vs=document.getElementById('view').scrollTop,prevView=UI._last;
   renderSide();
-  const v=({brief:vBrief,dashboard:vPortfolio,pipeline:vPipeline,roadmap:vRoadmap,maps:vMaps,map:vMap,project:vProject,...(SHOW_CONTENT?{content:vContent}:{})}[UI.view]||vBrief)();
+  const v=({brief:vBrief,news:vNews,dashboard:vPortfolio,pipeline:vPipeline,roadmap:vRoadmap,maps:vMaps,map:vMap,project:vProject,...(SHOW_CONTENT?{content:vContent}:{})}[UI.view]||vBrief)();
   document.getElementById('top').innerHTML=`<button id="menuBtn" class="iconbtn" data-act="menu">☰</button><div><h1>${v.title}</h1>${v.sub?`<div class="sub">${v.sub}</div>`:''}</div><span class="spacer"></span>${v.actions||''}<button class="btn pri" data-act="newIdea" title="Phím tắt: N">💡<span class="bl"> Ý tưởng mới</span></button>`;
   const vw=document.getElementById('view');vw.classList.toggle('mmfull',UI.view==='map');vw.innerHTML=v.body;v.mount?.();
   const key=UI.view+'|'+UI.projectId;
@@ -2078,6 +2117,7 @@ function vBrief(){const B=S.brief||{},ps=S.projects,qs=bossQs();
   return {title:'Báo cáo',sub:`Trợ lý tổng hợp · ${dm(TODAY)}${B.at?' · cập nhật '+relDay(B.at.slice(0,10)).toLowerCase():''}`,
     actions:`<button class="btn sm" data-act="go" data-v="dashboard">◧ Bảng dự án</button>`,body:`<div class="brief">
     ${Object.keys(clCfg().inbox).length?`<div class="card clnote" data-act="clOpen">🤖 Có ${Object.keys(clCfg().inbox).length} thư mục mới chưa gắn vào dự án · <b>bấm để gắn</b></div>`:''}
+    ${(n=>n?`<div class="card clnote" data-act="go" data-v="news">📰 Tin sáng nay: <b>${n} tin chưa đọc</b>${(h=>h?` · ★ ${h} đáng chú ý`:'')(nwItems(newsCfg().days[nwDates()[0]]).filter(x=>x.hot).length)} · bấm để đọc</div>`:'')(nwBadge())}
     <div class="bhero"><div class="hl">${B.headline?mdLite(B.headline):esc(auto)}</div>
       <div class="kp"><div class="${qs.length?'hot':''}"><b>${qs.length}</b><span>chờ ông quyết</span></div><div><b style="color:${nRisk?'#b45309':'#15803d'}">${nRisk}</b><span>đang vướng</span></div>
         <div><b style="color:#c2410c">${work.length}</b><span>đang làm</span></div><div><b style="color:#15803d">${live.length}</b><span>đã ra mắt</span></div></div></div>
@@ -2768,6 +2808,8 @@ function clOps(ops){const out=[],D=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')?s:'',str=(
       if('suggestions' in o)B.suggestions=(Array.isArray(o.suggestions)?o.suggestions:[]).slice(0,8).map(g=>typeof g==='string'?{t:str(g,300)}:{t:str(g.t||g.text,300),why:str(g.why||'',400)}).filter(g=>g.t);
       if('issues' in o)B.issues=(Array.isArray(o.issues)?o.issues:[]).slice(0,8).map(g=>typeof g==='string'?{t:str(g,300)}:{t:str(g.t||g.text,300),project:str(g.project||'',120)}).filter(g=>g.t);
       out.push('📋 cập nhật báo cáo');break}
+    case 'newsDay':{const r=nwPutDay(o);out.push(r);break}
+    case 'newsTopic':{out.push(nwPutTopic(o));break}
     case 'addIdea':{if(!p){nf();break}const t=str(o.text||o.title,500);if(!t)break;const k=/^q/.test(o.kind||'')?'q':'i';
       if(!(p.ideas||[]).some(x=>clN(x.t)===clN(t)))(p.ideas=p.ideas||[]).unshift({id:uid(),t,k,done:false,at:TODAY});touch(p);out.push((k==='q'?'❓ ':'💡 ')+t);break}
     case 'doneIdea':case 'delIdea':{if(!p){nf();break}const q=str(o.match||o.text,200),l=p.ideas||[],x=l.find(i=>clN(i.t)===clN(q))||l.find(i=>clSame(i.t,q));
@@ -2921,6 +2963,89 @@ Object.assign(ACT,{
   offline:()=>{localStorage.setItem(KEY+'-offline','1');hideLogin()},
   logout:async()=>{if(!confirm('Đăng xuất? Dữ liệu vẫn nằm trên đám mây, đăng nhập lại là có.'))return;await sb.auth.signOut();USER=null;SYNC.loaded=false;setSync('local');renderAll();showLogin()},
 });
+
+/* ============ 📰 Tin tức: Claude gom tin mỗi sáng theo chủ đề + yêu cầu của sếp ============ */
+// S.news = {topics:[{id,name,c,on,req}], days:{'YYYY-MM-DD':{date,at,overview,sec:[{topic,summary,markers,items:[{id,tag,title,body,impact,source,url,hot}]}]}}, read:{date:[itemId]}}
+// Ghi vào bằng lệnh Claude Code: newsDay (bản tin một ngày), newsTopic (thêm/sửa/xoá chủ đề).
+const NW_C=['#e5461f','#5b3df5','#0b6b70','#d97706','#0369a1','#be185d','#4d7c0f','#475569'];
+const NW_DEF=()=>[
+  {id:'am-thanh',name:'Ngành âm thanh',c:'#e5461f',on:true,req:'Plugin & phần mềm, phần cứng studio, kinh doanh âm nhạc (cả thị trường VN), kỹ thuật mix/master. Dòng "Với mình" liên hệ tới plugin LTA, dịch vụ mix, Mix Ready.'},
+  {id:'crypto',name:'Thị trường crypto',c:'#5b3df5',on:true,req:'Giá BTC, ETH, tổng vốn hoá; chính sách, doanh nghiệp, công nghệ. Không khuyên mua bán.'},
+  {id:'kinh-te',name:'Kinh tế thế giới',c:'#0b6b70',on:true,req:'Fed và ngân hàng trung ương, chứng khoán Mỹ, USD, dầu, vàng, Trung Quốc và châu Á, thuế quan.'}];
+const NW_KEEP=10;
+let nwTimer=null;
+function newsCfg(){const N=S.news=S.news&&typeof S.news==='object'?S.news:{};
+  if(!Array.isArray(N.topics))N.topics=NW_DEF();
+  if(!N.days||typeof N.days!=='object'||Array.isArray(N.days))N.days={};
+  if(!N.read||typeof N.read!=='object'||Array.isArray(N.read))N.read={};return N}
+const nwDates=()=>Object.keys(newsCfg().days).sort().reverse();
+function nwTop(r){const T=newsCfg().topics,s=String(r||'');if(!s)return null;return T.find(t=>t.id===s)||T.find(t=>clN(t.name)===clN(s))||T.find(t=>clSame(t.name,s))||null}
+const nwCol=id=>nwTop(id)?.c||'#475569';
+const nwItems=day=>(day?.sec||[]).flatMap(s=>s.items.map(i=>({...i,topic:s.topic})));
+function nwBadge(){const d=nwDates()[0];if(!d||d<addDays(TODAY,-1))return 0;const r=new Set(newsCfg().read[d]||[]);return nwItems(newsCfg().days[d]).filter(i=>!r.has(i.id)).length}
+function nwSlug(s){let b=fold(String(s)).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'chu-de',id=b,k=2;while(newsCfg().topics.some(t=>t.id===id))id=b+'-'+k++;return id}
+function nwNew(name){const N=newsCfg(),t={id:nwSlug(name),name:clStr(name,60),c:NW_C[N.topics.length%NW_C.length],on:true,req:''};N.topics.push(t);return t}
+const nwFmt=iso=>{const [y,m,d]=iso.split('-').map(Number);return ['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'][new Date(y,m-1,d).getDay()]+', '+d+'/'+m+'/'+y};
+function nwPutDay(o){const N=newsCfg(),d=/^\d{4}-\d\d-\d\d$/.test(o.date||'')?o.date:TODAY,str=clStr,url=u=>/^https?:\/\//i.test(u||'')?str(u,600):'';
+  const sec=(Array.isArray(o.sections)?o.sections:[]).slice(0,12).map(s=>{if(!s||typeof s!=='object')return null;
+    let t=nwTop(s.topic||s.id)||nwTop(s.name);if(!t){const nm=str(s.name||s.topic,60);if(!nm)return null;t=nwNew(nm)}
+    return {topic:t.id,summary:str(s.summary,300),
+      markers:(Array.isArray(s.markers)?s.markers:[]).slice(0,8).map(m=>({label:str(m?.label,40),value:str(m?.value,40),change:str(m?.change,20),dir:m?.dir==='up'||m?.dir==='down'?m.dir:''})).filter(m=>m.label&&m.value),
+      items:(Array.isArray(s.items)?s.items:[]).slice(0,10).map((i,k)=>({id:t.id+':'+k,tag:str(i?.tag,30),title:str(i?.title,200),body:str(i?.body,700),impact:str(i?.impact,300),source:str(i?.source,60),url:url(i?.url),hot:!!i?.hot})).filter(i=>i.title)}}).filter(Boolean);
+  if(!sec.length)return '⚠ bản tin trống';
+  N.days[d]={date:d,at:str(o.at||o.generated,20),overview:str(o.overview,1200),sec};
+  const keep=Object.keys(N.days).sort().reverse().slice(0,NW_KEEP);Object.keys(N.days).forEach(k=>{if(!keep.includes(k))delete N.days[k]});
+  Object.keys(N.read).forEach(k=>{if(!N.days[k])delete N.read[k]});
+  return '📰 bản tin '+dm(d)+': '+sec.reduce((n,s)=>n+s.items.length,0)+' tin'}
+function nwPutTopic(o){const N=newsCfg(),a=o.action||'add',str=clStr;let t=nwTop(o.id||o.match||o.name);
+  if(a==='del'){if(!t)return '⚠ không thấy chủ đề “'+(o.id||o.name)+'”';N.topics=N.topics.filter(x=>x!==t);return '✕ chủ đề '+t.name}
+  if(!t){if(!str(o.name,60))return '⚠ chủ đề thiếu tên';t=nwNew(o.name)}else if(o.newName)t.name=str(o.newName,60);
+  if(o.req!=null)t.req=str(o.req,1500);if(o.on!=null)t.on=!!o.on;if(/^#[0-9a-f]{6}$/i.test(o.color||''))t.c=o.color;
+  return '🏷 chủ đề '+t.name}
+function vNews(){const N=newsCfg(),ds=nwDates();if(!ds.includes(UI.nd))UI.nd=ds[0];const d=UI.nd,day=N.days[d],i=ds.indexOf(d);
+  const r=new Set(N.read[d]||[]),tab=UI.nt&&day?.sec.some(s=>s.topic===UI.nt)?UI.nt:'';
+  const nav=`<button class="btn sm" data-act="nwDay" data-v="1" ${i<0||i>=ds.length-1?'disabled':''} title="Ngày trước">‹</button><button class="btn sm" data-act="nwDay" data-v="-1" ${i<=0?'disabled':''} title="Ngày sau">›</button>`;
+  const topics=`<details class="nw-top" ${!day?'open':''}><summary>⚙ Chủ đề và yêu cầu gom tin · ${N.topics.filter(t=>t.on!==false).length} đang gom ▾</summary>
+    <div class="hint" style="margin:0 0 6px">Mỗi sáng 7h Claude đọc danh sách này để gom tin. Ghi rõ muốn theo dõi gì, nguồn nào; tắt chủ đề thì sáng hôm sau không gom nữa. Cũng có thể nói với Claude Code: “theo dõi thêm tin về …”.</div>
+    ${N.topics.map(t=>`<div class="nw-tp"><button class="sw" style="background:${t.c}" data-act="nwColor" data-id="${esc(t.id)}" title="Đổi màu"></button>
+      <input value="${esc(t.name)}" data-nwt="${esc(t.id)}" data-k="name" placeholder="Tên chủ đề" aria-label="Tên chủ đề">
+      <textarea data-nwt="${esc(t.id)}" data-k="req" placeholder="Muốn gom tin gì, ưu tiên nguồn nào, liên hệ tới việc gì…" aria-label="Yêu cầu gom tin">${esc(t.req||'')}</textarea>
+      <div style="display:flex;gap:4px"><button class="tg sm ${t.on!==false?'on':''}" data-act="nwOn" data-id="${esc(t.id)}">${t.on!==false?'Đang gom':'Đã tắt'}</button><button class="iconbtn" data-act="nwDel" data-id="${esc(t.id)}" title="Xoá chủ đề">✕</button></div></div>`).join('')}
+    <button class="btn sm" data-act="nwAdd" style="margin-top:10px">＋ Thêm chủ đề</button></details>`;
+  if(!day)return {title:'Tin tức',sub:'Claude gom mỗi sáng 7h theo chủ đề của ông',body:`<div class="nw"><div class="nw-empty">Chưa có bản tin nào. Sáng mai 7h Claude gom tin theo các chủ đề bên dưới.</div>${topics}</div>`};
+  const tName=id=>nwTop(id)?.name||id;
+  const item=(it,c,showTopic)=>{const on=r.has(it.id);return `<div class="nw-it ${on?'rd':''}">
+    <div class="tg" style="color:${c}">${showTopic?esc(tName(it.topic))+' · ':''}${esc(it.tag)}${it.hot&&!showTopic?'<span class="st">★ đáng chú ý</span>':''}</div>
+    <h4>${esc(it.title)}</h4>${it.body?`<p>${esc(it.body)}</p>`:''}
+    ${it.impact?`<div class="im"><b>${it.topic==='am-thanh'?'Với mình':'Ý nghĩa'}:</b> ${esc(it.impact)}</div>`:''}
+    ${it.url?`<div class="sr">Nguồn: <a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.source||'link')}</a></div>`:''}
+    <button class="nw-ck" style="color:${c}" data-act="nwRead" data-id="${esc(it.id)}" aria-pressed="${on}" aria-label="Đánh dấu đã đọc"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>`};
+  const secs=day.sec.filter(s=>!tab||s.topic===tab),hot=tab?[]:nwItems(day).filter(x=>x.hot),un=l=>l.filter(x=>!r.has(x.id)).length;
+  const prog=day.sec.map(s=>{const n=s.items.length,k=n-un(s.items);
+    return `<div class="r" data-act="nwTab" data-v="${esc(s.topic)}" title="Xem riêng mục này"><span>${esc(tName(s.topic))}</span><span class="b"><i style="width:${n?k/n*100:0}%;background:${nwCol(s.topic)}"></i></span><span class="n">${k}/${n}</span></div>`}).join('');
+  const mk=secs.flatMap(s=>s.markers.map(m=>`<div><small><i style="background:${nwCol(s.topic)}"></i>${esc(m.label)}</small><b>${esc(m.value)}</b>${m.change?`<em class="${m.dir}">${esc(m.change)}</em>`:''}</div>`)).join('');
+  const tabs=`<div class="nw-tabs"><button class="${!tab?'on':''}" data-act="nwTab" data-v="">Tất cả <span class="c">${un(nwItems(day))||''}</span></button>${day.sec.map(s=>`<button class="${tab===s.topic?'on':''}" data-act="nwTab" data-v="${esc(s.topic)}"><i class="dot" style="background:${nwCol(s.topic)}"></i>${esc(tName(s.topic))} <span class="c">${un(s.items)||''}</span></button>`).join('')}</div>`;
+  const cols=secs.map(s=>{const c=nwCol(s.topic),its=s.items.filter(x=>tab||!x.hot);
+    return `<div class="nw-sec"><div class="nw-slab" style="background:${c}"><h3>${esc(tName(s.topic))}</h3>${s.summary?`<p>${esc(s.summary)}</p>`:''}</div>${its.map(x=>item({...x,topic:s.topic},c,false)).join('')||'<div class="hint" style="padding:12px 16px">Tin của mục này nằm ở khung Đáng chú ý phía trên.</div>'}</div>`}).join('');
+  return {title:'Tin tức',sub:`${nwFmt(d)}${day.at?' · Claude gom lúc '+esc(day.at.slice(-5)):''}`,actions:nav,body:`<div class="nw">
+    <div class="nw-ov"><div class="hl">${esc(day.overview||'')}</div><div class="nw-pg">${prog}</div></div>
+    ${mk?`<div class="nw-mk">${mk}</div>`:''}${tabs}
+    ${hot.length?`<div class="nw-hot"><h3>★ Đáng chú ý</h3>${hot.map(x=>item(x,nwCol(x.topic),true)).join('')}</div>`:''}
+    <div class="nw-cols" ${tab?'style="grid-template-columns:minmax(0,760px)"':''}>${cols}</div>
+    <div class="hint" style="margin-top:14px">Claude tóm tắt từ nhiều nguồn; giá có thể lệch giữa các nguồn. Không phải lời khuyên đầu tư.</div>
+    ${topics}</div>`}}
+Object.assign(ACT,{
+  nwDay:el=>{const ds=nwDates(),k=ds.indexOf(UI.nd)+(+el.dataset.v);if(ds[k]){UI.nd=ds[k];renderAll();document.getElementById('view').scrollTop=0}},
+  nwTab:el=>{UI.nt=el.dataset.v;renderAll()},
+  nwRead:el=>{const N=newsCfg(),d=UI.nd,id=el.dataset.id,s=new Set(N.read[d]||[]);s.has(id)?s.delete(id):s.add(id);N.read[d]=[...s];save();renderAll()},
+  nwOn:el=>{const t=nwTop(el.dataset.id);if(!t)return;t.on=t.on===false;save();renderAll()},
+  nwDel:el=>{const t=nwTop(el.dataset.id);if(!t||!confirm('Xoá chủ đề “'+t.name+'”? Bản tin các ngày trước vẫn giữ.'))return;const N=newsCfg();N.topics=N.topics.filter(x=>x!==t);save();renderAll()},
+  nwAdd:()=>{const nm=prompt('Tên chủ đề mới (vd: AI tạo nhạc, Thị trường nhạc Việt):','');if(!nm?.trim())return;nwNew(nm.trim());save();renderAll();
+    setTimeout(()=>{const l=document.querySelectorAll('.nw-tp textarea');l[l.length-1]?.focus()},30)},
+  nwColor:el=>{const t=nwTop(el.dataset.id);if(!t)return;t.c=NW_C[(NW_C.indexOf(t.c)+1)%NW_C.length];save();renderAll()}});
+document.addEventListener('input',e=>{const el=e.target.closest?.('[data-nwt]');if(!el)return;const t=newsCfg().topics.find(x=>x.id===el.dataset.nwt);if(!t)return;
+  if(el.dataset.k==='name'){const v=el.value.trim().slice(0,60);if(v)t.name=v}else t.req=el.value.slice(0,1500);
+  clearTimeout(nwTimer);nwTimer=setTimeout(()=>{save();renderSide()},800)});
 
 load();localStorage.setItem(KEY,JSON.stringify(S));renderAll();bootCloud();
 </script>

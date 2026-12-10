@@ -555,7 +555,7 @@ kbd{font:11px ui-monospace,monospace;background:#f3f4f6;border:1px solid #e5e7eb
 .nw-mk>div{flex:1 1 9em;padding:10px 14px;border-right:1px solid var(--line)}.nw-mk>div:last-child{border-right:0}
 .nw-mk small{display:block;font-size:12px;color:var(--muted)}.nw-mk small i{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:5px;vertical-align:1px}
 .nw-mk b{font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}.nw-mk em{font-style:normal;font-size:12px;font-weight:700;margin-left:5px;white-space:nowrap;color:var(--muted)}
-.nw-mk em.up{color:#15803d}.nw-mk em.down{color:#c2410c}
+.nw-mk>div.dim{opacity:.35}.nw-mk em.up{color:#15803d}.nw-mk em.down{color:#c2410c}
 .nw-tabs{display:flex;gap:4px;flex-wrap:wrap;margin:16px 0 12px}
 .nw-tabs button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 13px;font-weight:600;color:#4b5563;display:flex;align-items:center;gap:6px}
 .nw-tabs button.on{background:#111827;color:#fff;border-color:#111827}.nw-tabs button .c{font-size:11px;font-weight:700;opacity:.75}
@@ -3072,7 +3072,7 @@ function vNews(){const N=newsCfg(),ds=nwDates();if(!ds.includes(UI.nd))UI.nd=ds[
   const secs=day.sec.filter(s=>!tab||s.topic===tab),hot=tab?[]:nwItems(day).filter(x=>x.hot),un=l=>l.filter(x=>!r.has(x.id)).length;
   const prog=day.sec.map(s=>{const n=s.items.length,k=n-un(s.items);
     return `<div class="r" data-act="nwTab" data-v="${esc(s.topic)}" title="Xem riêng mục này"><span>${esc(tName(s.topic))}</span><span class="b"><i style="width:${n?k/n*100:0}%;background:${nwCol(s.topic)}"></i></span><span class="n">${k}/${n}</span></div>`}).join('');
-  const mk=secs.flatMap(s=>s.markers.map(m=>`<div><small><i style="background:${nwCol(s.topic)}"></i>${esc(m.label)}</small><b>${esc(m.value)}</b>${m.change?`<em class="${m.dir}">${esc(m.change)}</em>`:''}</div>`)).join('');
+  const mk=day.sec.flatMap(s=>s.markers.map(m=>`<div${tab&&tab!==s.topic?' class="dim"':''}><small><i style="background:${nwCol(s.topic)}"></i>${esc(m.label)}</small><b>${esc(m.value)}</b>${m.change?`<em class="${m.dir}">${esc(m.change)}</em>`:''}</div>`)).join('');
   const tabs=`<div class="nw-tabs"><button class="${!tab?'on':''}" data-act="nwTab" data-v="">Tất cả <span class="c">${un(nwItems(day))||''}</span></button>${day.sec.map(s=>`<button class="${tab===s.topic?'on':''}" data-act="nwTab" data-v="${esc(s.topic)}"><i class="dot" style="background:${nwCol(s.topic)}"></i>${esc(tName(s.topic))} <span class="c">${un(s.items)||''}</span></button>`).join('')}</div>`;
   const cols=secs.map(s=>{const c=nwCol(s.topic),its=s.items.filter(x=>tab||!x.hot);
     return `<div class="nw-sec"><div class="nw-slab" style="background:${c}"><h3>${esc(tName(s.topic))}</h3>${s.summary?`<p>${esc(s.summary)}</p>`:''}</div>${nwGroups(its).map(([g,l])=>`<div class="nw-grp">${g?`<div class="nw-gh" style="color:${c}">${esc(g)} <span class="c">${l.length}</span></div>`:''}${l.map(x=>item({...x,topic:s.topic},c,false)).join('')}</div>`).join('')||'<div class="hint" style="padding:12px 16px">Tin của mục này nằm ở khung Đáng chú ý phía trên.</div>'}</div>`}).join('');

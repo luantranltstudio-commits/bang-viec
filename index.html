@@ -2201,7 +2201,7 @@ function vPortfolio(){const ps=S.projects,wk=startOfWeek(TODAY),m30=addDays(TODA
     actions:`<button class="btn sm" data-act="go" data-v="pipeline">▦ Theo chặng</button><button class="btn sm" data-act="go" data-v="roadmap">▥ Roadmap</button>`,body:`
     ${Object.keys(clCfg().inbox).length?`<div class="card clnote" data-act="clOpen">🤖 Claude Code gửi ${Object.keys(clCfg().inbox).length} dự án chưa gắn vào bảng · <b>bấm để gắn</b></div>`:''}
     <div class="stats">${stats.map(([n,l,k,c])=>`<div class="card stat f ${f===k?'on':''}" data-act="pf" data-v="${k}" title="Bấm để lọc"><div class="n ${c}" ${STAGE[k]?`style="color:${STAGE[k].c}"`:''}>${n}</div><div class="l">${l}</div></div>`).join('')}</div>
-    ${f?`<div class="hint" style="margin:-6px 0 10px">Đang lọc: <b>${f==='warn'?'Cần chú ý':STAGE[f].l}</b> · <a href="#" data-act="pf" data-v="${f}">bỏ lọc</a></div>`:''}
+    ${f?`<div class="hint" style="margin:6px 0 12px">Đang lọc: <b>${f==='warn'?'Cần chú ý':STAGE[f].l}</b> · <a href="#" data-act="pf" data-v="${f}">bỏ lọc</a></div>`:''}
     <div class="card" style="padding:0;overflow:auto"><table class="ptable"><thead><tr><th>Dự án</th><th>Chặng</th><th>Mốc</th><th>Mốc tiếp theo</th><th>Phiên bản</th><th>Cập nhật gần nhất</th>${gcCfg().on?'<th>Lịch 30 ngày</th>':''}</tr></thead>
       <tbody>${byArea||`<tr><td colspan="${cols}"><div class="empty">${f?'Không có dự án nào ở mục này.':'Chưa có dự án. Bấm 💡 Ý tưởng mới để ghi ý tưởng đầu tiên.'}</div></td></tr>`}</tbody></table></div>
     <div class="grid2" style="margin-top:18px"><div>

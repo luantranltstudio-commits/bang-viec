@@ -576,6 +576,19 @@ kbd{font:11px ui-monospace,monospace;background:#f3f4f6;border:1px solid #e5e7eb
 .nw-it .sr{font-size:12px;color:var(--muted)}.nw-it .sr a{color:inherit;font-weight:600}
 .nw-ck{position:absolute;right:14px;top:14px;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:#fff;display:grid;place-items:center;padding:0}
 .nw-ck svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;opacity:.2}.rd .nw-ck{border-color:currentColor}.rd .nw-ck svg{opacity:1}
+.nw-kb{position:absolute;right:14px;top:52px;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:#fff;display:grid;place-items:center;padding:0;font-size:14px;filter:grayscale(1);opacity:.55}
+.nw-kb:hover{opacity:1;filter:none}.nw-kb.on{filter:none;opacity:1;border-color:#f59e0b;background:#fef3c7}
+.kho{max-width:900px}.kho-f{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.kho-it{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.kho-it .kt{font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;margin-bottom:2px}
+.kho-it h4{margin:0 0 6px;font-size:15.5px;line-height:1.35}.kho-it h4 input{font:inherit;width:100%;border:1px solid var(--line);border-radius:7px;padding:6px 8px}
+.kho-it p{margin:0 0 8px;font-size:14px;line-height:1.55;color:#4b5563}
+.kho-it .im{font-size:13.5px;border-left:3px solid #f59e0b;padding:2px 0 2px 10px;margin:0 0 8px}
+.kho-it .kr{display:grid;grid-template-columns:minmax(0,1fr) 15em auto;gap:8px;align-items:start}
+.kho-it textarea{border:1px solid var(--line);border-radius:7px;padding:7px 9px;width:100%;min-height:44px;resize:vertical;font-size:13.5px;background:#fffdf5}
+.kho-it select{border:1px solid var(--line);border-radius:7px;padding:7px;font-size:13px;background:#fff;width:100%}
+.kho-it .sr{font-size:12px;color:var(--muted);margin-top:6px}.kho-it .sr a{color:inherit;font-weight:600}
+@media(max-width:700px){.kho-it .kr{grid-template-columns:1fr}}
 .nw-top{margin-top:22px}.nw-top>summary{cursor:pointer;font-weight:600;color:#4b5563;list-style:none;padding:8px 0}.nw-top>summary::-webkit-details-marker{display:none}
 .nw-tp{display:grid;grid-template-columns:auto minmax(0,13em) minmax(0,1fr) auto;gap:8px 10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
 .nw-tp input,.nw-tp textarea{border:1px solid var(--line);border-radius:7px;padding:7px 9px;background:#fff;width:100%;font-size:13.5px}
@@ -791,6 +804,7 @@ function renderSide(){
   <nav class="nav">
     ${item('brief','◉','Báo cáo',bossQs().length?`<span class="cnt r">${bossQs().length}</span>`:'')}
     ${item('news','📰','Tin tức',(n=>n?`<span class="cnt">${n}</span>`:'')(nwBadge()))}
+    ${item('kho','💡','Kho ý',(n=>n?`<span class="cnt">${n}</span>`:'')(khoCfg().items.filter(x=>!x.proj&&!x.note).length))}
     ${item('vc','◈','VC MAN',(n=>n?`<span class="cnt r">${n}</span>`:'')(vcNewN()))}
     ${item('dashboard','◧','Bảng dự án')}
     <details class="sidemore" ${['pipeline','roadmap','maps','map'].includes(UI.view)?'open':''}><summary>⋯ Xem kiểu khác</summary>
@@ -1004,7 +1018,7 @@ function vProject(){
 function renderAll(){
   const g=document.querySelector('.gantt'),prev=g?{l:g.scrollLeft,t:g.scrollTop,k:g.dataset.key}:null,vs=document.getElementById('view').scrollTop,prevView=UI._last;
   renderSide();
-  const v=({brief:vBrief,news:vNews,vc:vVc,dashboard:vPortfolio,pipeline:vPipeline,roadmap:vRoadmap,maps:vMaps,map:vMap,project:vProject,...(SHOW_CONTENT?{content:vContent}:{})}[UI.view]||vBrief)();
+  const v=({brief:vBrief,news:vNews,kho:vKho,vc:vVc,dashboard:vPortfolio,pipeline:vPipeline,roadmap:vRoadmap,maps:vMaps,map:vMap,project:vProject,...(SHOW_CONTENT?{content:vContent}:{})}[UI.view]||vBrief)();
   document.getElementById('top').innerHTML=`<button id="menuBtn" class="iconbtn" data-act="menu">☰</button><div><h1>${v.title}</h1>${v.sub?`<div class="sub">${v.sub}</div>`:''}</div><span class="spacer"></span>${v.actions||''}<button class="btn pri" data-act="newIdea" title="Phím tắt: N">💡<span class="bl"> Ý tưởng mới</span></button>`;
   const vw=document.getElementById('view');vw.classList.toggle('mmfull',UI.view==='map');vw.innerHTML=v.body;v.mount?.();
   const key=UI.view+'|'+UI.projectId;
@@ -2851,6 +2865,7 @@ function clOps(ops){const out=[],D=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')?s:'',str=(
     case 'newsTopic':{out.push(nwPutTopic(o));break}
     case 'vcProject':{out.push(vcPut(o));break}
     case 'vcAlert':{out.push(vcAlertPut(o));break}
+    case 'khoAdd':{out.push(khoPut(o));break}
     case 'vcDel':{out.push(vcDelOp(o));break}
     case 'addIdea':{if(!p){nf();break}const t=str(o.text||o.title,500);if(!t)break;const k=/^q/.test(o.kind||'')?'q':'i';
       if(!(p.ideas||[]).some(x=>clN(x.t)===clN(t)))(p.ideas=p.ideas||[]).unshift({id:uid(),t,k,done:false,at:TODAY});touch(p);out.push((k==='q'?'❓ ':'💡 ')+t);break}
@@ -3068,9 +3083,10 @@ function vNews(){const N=newsCfg(),ds=nwDs();if(!ds.includes(UI.nd))UI.nd=ds[0];
   const item=(it,c,showTopic)=>{const on=r.has(it.id);return `<div class="nw-it ${on?'rd':''}">
     ${showTopic||it.hot?`<div class="nw-tag" style="color:${c}">${showTopic?esc(tName(it.topic))+(it.tag?' · '+esc(it.tag):''):''}${it.hot&&!showTopic?'<span class="st">★ đáng chú ý</span>':''}</div>`:''}
     <h4>${esc(it.title)}</h4>${it.body?`<p>${esc(it.body)}</p>`:''}
-    ${it.impact?`<div class="im" style="border-color:${c}"><b>${it.topic==='am-thanh'?'Với mình':'Ý nghĩa'}:</b> ${esc(it.impact)}</div>`:''}
+    ${it.impact?`<div class="im" style="border-color:${c}"><b>${it.topic==='am-thanh'?'Với mình':'Ý nghĩa'}:</b> ${esc(nwImp(it.impact))}</div>`:''}
     ${it.url?`<div class="sr">Nguồn: <a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.source||'link')}</a></div>`:''}
-    <button class="nw-ck" style="color:${c}" data-act="nwRead" data-id="${esc(it.id)}" aria-pressed="${on}" aria-label="Đánh dấu đã đọc"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>`};
+    <button class="nw-ck" style="color:${c}" data-act="nwRead" data-id="${esc(it.id)}" aria-pressed="${on}" aria-label="Đánh dấu đã đọc"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+    ${(k=>`<button class="nw-kb ${k?'on':''}" data-act="khoNews" data-id="${esc(it.id)}" data-t="${esc(it.topic)}" title="${k?'Đã lưu vào Kho ý · bấm để bỏ':'Lưu ý này vào Kho ý (dùng khi lên plan, định hướng sản phẩm)'}" aria-pressed="${!!k}">💡</button>`)(khoHas(d+':'+it.id))}</div>`};
   const secs=day.sec.filter(s=>!tab||s.topic===tab),hot=tab?[]:nwItems(day).filter(x=>x.hot),un=l=>l.filter(x=>!r.has(x.id)).length;
   const prog=day.sec.map(s=>{const n=s.items.length,k=n-un(s.items);
     return `<div class="r" data-act="nwTab" data-v="${esc(s.topic)}" title="Xem riêng mục này"><span>${esc(tName(s.topic))}</span><span class="b"><i style="width:${n?k/n*100:0}%;background:${nwCol(s.topic)}"></i></span><span class="n">${k}/${n}</span></div>`}).join('');
@@ -3098,6 +3114,46 @@ Object.assign(ACT,{
 document.addEventListener('input',e=>{const el=e.target.closest?.('[data-nwt]');if(!el)return;const t=newsCfg().topics.find(x=>x.id===el.dataset.nwt);if(!t)return;
   if(el.dataset.k==='name'){const v=el.value.trim().slice(0,60);if(v)t.name=v}else t.req=el.value.slice(0,1500);
   clearTimeout(nwTimer);nwTimer=setTimeout(()=>{save();renderSide()},800)});
+const nwImp=t=>String(t||'').replace(/^\s*(với mình|ý nghĩa)\s*:\s*/i,'');
+
+/* ============ 💡 Kho ý: ý hay lưu từ bản tin (hoặc Claude/sếp tự ghi) để dùng khi lên plan, định hướng sản phẩm ============ */
+// S.kho = {items:[{id,src,at,title,body,impact,url,source,topic,tag,date,note,proj}]}; src = 'YYYY-MM-DD:<id tin>' nếu lấy từ bản tin.
+// Trợ lý LTA đọc bản sao ở ~/tro-ly-lta/KHO-Y.md (run/watch.py xuất mỗi phút khi có đổi).
+function khoCfg(){const K=S.kho=S.kho&&typeof S.kho==='object'&&!Array.isArray(S.kho)?S.kho:{};if(!Array.isArray(K.items))K.items=[];return K}
+const khoHas=src=>khoCfg().items.find(x=>x.src===src);
+function khoPut(o){const K=khoCfg(),str=clStr,t=str(o.title,300);if(!t)return '⚠ ý trống';
+  const x={id:uid(),src:str(o.src||'',80),at:new Date().toISOString(),title:t,body:str(o.body||'',1500),impact:str(nwImp(o.impact),800),
+    url:/^https?:\/\//i.test(o.url||'')?str(o.url,600):'',source:str(o.source||'',80),topic:str(o.topic||'',60),tag:str(o.tag||'',60),date:str(o.date||TODAY,10),note:str(o.note||'',2000),proj:str(o.proj||'',40)};
+  if(x.src&&khoHas(x.src))return '💡 đã có trong kho';K.items.unshift(x);return '💡 kho: '+t.slice(0,60)}
+function vKho(){const K=khoCfg(),f=UI.kf||'',P=S.projects.filter(p=>p.status!=='done'),pn=id=>S.projects.find(p=>p.id===id)?.name,
+  tps=[...new Set(K.items.map(x=>x.topic).filter(Boolean))],tn=t=>nwTop(t)?.name||t,
+  l=K.items.filter(x=>!f||(f==='__new'?!x.proj&&!x.note:f.startsWith('p:')?x.proj===f.slice(2):x.topic===f));
+  const chip=(v,lb,n)=>`<button class="tg sm ${f===v?'on':''}" data-act="khoF" data-v="${esc(v)}">${lb} <span class="c">${n}</span></button>`;
+  const fl=`<div class="kho-f">${chip('','Tất cả',K.items.length)}${chip('__new','Chưa xử lý',K.items.filter(x=>!x.proj&&!x.note).length)}${tps.map(t=>chip(t,esc(tn(t)),K.items.filter(x=>x.topic===t).length)).join('')}${[...new Set(K.items.map(x=>x.proj).filter(Boolean))].map(id=>chip('p:'+id,'▸ '+esc(pn(id)||'dự án đã xoá'),K.items.filter(x=>x.proj===id).length)).join('')}</div>`;
+  const card=x=>`<div class="kho-it">
+    <div class="kt" style="color:${x.topic?nwCol(x.topic):'#b45309'}">${x.topic?esc(tn(x.topic))+(x.tag?' · '+esc(x.tag):''):'Ý tự ghi'} · ${esc(nwFmt(x.date||TODAY))}</div>
+    ${x.src||x.body||x.impact?`<h4>${esc(x.title)}</h4>`:`<h4><input data-kho="${x.id}" data-k="title" value="${esc(x.title)}" placeholder="Ý chính" aria-label="Ý chính"></h4>`}
+    ${x.body?`<p>${esc(x.body)}</p>`:''}${x.impact?`<div class="im"><b>Với mình:</b> ${esc(x.impact)}</div>`:''}
+    <div class="kr"><textarea data-kho="${x.id}" data-k="note" placeholder="Ý của tui: dùng vào đâu, cho sản phẩm nào, việc cần làm…" aria-label="Ghi chú">${esc(x.note||'')}</textarea>
+      <select data-kho="${x.id}" data-k="proj" aria-label="Gắn dự án"><option value="">Gắn vào dự án…</option>${P.map(p=>`<option value="${p.id}" ${p.id===x.proj?'selected':''}>${esc(p.name)}</option>`).join('')}</select>
+      <button class="iconbtn" data-act="khoDel" data-id="${x.id}" title="Xoá khỏi kho">✕</button></div>
+    ${x.url?`<div class="sr">Nguồn: <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.source||'link')}</a></div>`:''}</div>`;
+  return {title:'Kho ý',sub:`${K.items.length} ý · dùng khi lên plan, định hướng sản phẩm`,actions:`<button class="btn sm pri" data-act="khoNew">＋ Ghi ý</button>`,
+    body:`<div class="kho"><div class="hint" style="margin:0 0 12px">Bấm 💡 ở tin bất kỳ trong 📰 Tin tức để lưu vào đây. Ghi “ý của tui” và gắn dự án để biến tin thành hướng làm. Trợ lý LTA và các phiên Claude đọc kho này khi lên plan.</div>
+    ${K.items.length?fl+(l.map(card).join('')||'<div class="hint">Không có ý nào ở bộ lọc này.</div>'):'<div class="nw-empty">Kho còn trống. Vào 📰 Tin tức, bấm 💡 ở tin thấy hay.</div>'}</div>`}}
+let khoTimer;
+document.addEventListener('input',e=>{const el=e.target.closest?.('[data-kho]');if(!el||el.tagName==='SELECT')return;const x=khoCfg().items.find(i=>i.id===el.dataset.kho);if(!x)return;
+  x[el.dataset.k]=el.value.slice(0,el.dataset.k==='title'?300:2000);clearTimeout(khoTimer);khoTimer=setTimeout(()=>{save();renderSide()},800)});
+document.addEventListener('change',e=>{const el=e.target.closest?.('select[data-kho]');if(!el)return;const x=khoCfg().items.find(i=>i.id===el.dataset.kho);if(!x)return;x.proj=el.value;save();renderAll()});
+Object.assign(ACT,{
+  khoNews:el=>{const N=newsCfg(),d=UI.nd,src=d+':'+el.dataset.id,K=khoCfg(),h=khoHas(src);
+    if(h){if((h.note||h.proj)&&!confirm('Ý này đã có ghi chú/gắn dự án. Bỏ khỏi kho?'))return;K.items=K.items.filter(x=>x!==h);save();renderAll();return}
+    const it=nwItems(N.days[d]).find(x=>x.id===el.dataset.id);if(!it)return;
+    khoPut({...it,topic:it.topic||el.dataset.t,src,date:d});save();renderAll();toast('💡 Đã lưu vào Kho ý')},
+  khoF:el=>{UI.kf=el.dataset.v;renderAll()},
+  khoNew:()=>{khoCfg().items.unshift({id:uid(),src:'',at:new Date().toISOString(),title:'',body:'',impact:'',url:'',source:'',topic:'',tag:'',date:TODAY,note:'',proj:''});UI.kf='';save();renderAll();setTimeout(()=>document.querySelector('[data-kho][data-k="title"]')?.focus(),50)},
+  khoDel:el=>{const K=khoCfg();if(!confirm('Xoá ý này khỏi kho?'))return;K.items=K.items.filter(x=>x.id!==el.dataset.id);save();renderAll()},
+});
 
 /* ============ ◈ VC MAN: chấm điểm dự án crypto theo khung V30 C25 M10 A10 N25 ============ */
 // S.vc = {cfg:{watch,review,gate}, projects:[{id,name,sym,cat,stage,sum,s:{V,C,M,A,N},why:{...},eth,flags:[],scam,src:[{t,u}],news:[{d,t,u}],at,added,pin}], alerts:[{id,d,pid,t,seen}]}

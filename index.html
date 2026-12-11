@@ -2920,8 +2920,8 @@ async function clFetch(){if(!USER||!sb||!SYNC.loaded||CLB||SYNC.dirty||DR)return
 
 function clBadge(){const n=Object.keys(clCfg().inbox).length;return `<button class="btn sm" data-act="clOpen" title="Claude Code tự cập nhật tiến độ dự án">🤖 Claude Code${n?` <b class="red">· ${n} mới</b>`:''}</button>`}
 let CLT={};
-async function openClaude(){YTD={claude:true};CLT={};renderClDlg();document.getElementById('cOv').classList.add('show');
-  if(USER){const {data,error}=await sb.from('claude_tokens').select('created_at').maybeSingle();CLT.has=!!data;CLT.at=data?.created_at;CLT.err=error?.message||'';if(YTD?.claude)renderClDlg();clFetch()}}
+async function openClaude(){YTD={claude:true};CLT={};RDT={};renderClDlg();document.getElementById('cOv').classList.add('show');
+  if(USER){const {data,error}=await sb.from('claude_tokens').select('created_at').maybeSingle();CLT.has=!!data;CLT.at=data?.created_at;CLT.err=error?.message||'';if(YTD?.claude)renderClDlg();clFetch();rdLoad()}}
 function clProjSel(i,b){const g=clGuess(b);
   return `<select class="btn" id="clSel${i}" style="flex:1;min-width:0"><optgroup label="Gắn vào dự án có sẵn">${S.projects.map(p=>`<option value="p:${p.id}" ${g===p?'selected':''}>${esc(p.name)}${p.claude?' (thêm thư mục)':''}</option>`).join('')}</optgroup>
     <optgroup label="Tạo dự án mới trong mảng">${S.areas.map(a=>`<option value="a:${a.id}" ${!g&&a===S.areas[0]?'selected':''}>＋ ${esc(a.name)}</option>`).join('')}</optgroup></select>`}
@@ -2937,6 +2937,7 @@ function renderClDlg(){const c=document.getElementById('cDlg'),cfg=clCfg(),inb=O
       <pre class="clcmd">python3 ~/.claude/skills/cap-nhat-bang-viec/bangviec.py setup</pre>`
     :`<div class="row"><span>${CLT.has?'✅ Đã có mã, tạo '+ago(CLT.at):'Chưa có mã.'}</span><span class="spacer"></span><button class="btn ${CLT.has?'':'pri'}" data-act="clToken">${CLT.has?'Tạo mã mới':'Tạo mã'}</button></div>
       ${CLT.has?'<div class="hint" style="margin-top:6px">Tạo mã mới thì mã cũ trên Mac hết dùng được (dùng khi lỡ để lộ mã).</div>':''}`}</div>`}
+  ${USER&&!noSql?rdBlock():''}
   ${inb.length?`<h2 class="h">Dự án mới Claude Code gửi (${inb.length})</h2><div class="card" style="padding:6px 0">${inb.map((b,i)=>`<div class="mrow" style="flex-wrap:wrap">
       <div style="flex:1 1 180px;min-width:0"><b>${esc(b.name)}</b><div class="muted" style="font-size:12px">${esc(b.path||b.key)} · ${ago(b.at)}</div></div>
       <div class="row" style="gap:6px;flex:1 1 260px">${clProjSel(i,b)}<button class="btn pri sm" data-act="clLink" data-i="${i}">Gắn</button><button class="iconbtn" data-act="clIgnore" data-i="${i}" title="Bỏ qua thư mục này, không nhận nữa">✕</button></div></div>`).join('')}</div>`:''}
@@ -2945,6 +2946,15 @@ function renderClDlg(){const c=document.getElementById('cDlg'),cfg=clCfg(),inb=O
       <span class="mtag">${p.cl?.at?ago(p.cl.at):''}</span><button class="iconbtn" data-act="clUnlink" data-id="${p.id}" title="Bỏ gắn">✕</button></div>`).join('')||'<div class="hint" style="padding:6px 14px">Chưa gắn dự án nào. Dự án mới sẽ hiện ở trên khi Claude Code gửi lần đầu.</div>'}</div>
   ${cfg.ignore.length?`<div class="hint" style="margin-top:8px">Đang bỏ qua: ${cfg.ignore.map(esc).join(', ')} · <a data-act="clUnignore" style="cursor:pointer;text-decoration:underline">nhận lại</a></div>`:''}
   <div class="row" style="margin-top:16px"><span class="spacer"></span><button class="btn" data-act="cClose">Đóng</button></div>`}
+let RDT={};
+function rdBlock(){const ep=CLOUD.url+'/rest/v1/rpc/lta_read';
+  if(/read_tokens|lta_read|relation|schema cache|does not exist/i.test(RDT.err||''))return `<h2 class="h">Mã chỉ đọc (Duet, phiên cloud)</h2><div class="card amber">Chưa tạo trên Supabase: chạy file <b>supabase-read.sql</b> trong SQL Editor (1 lần).</div>`;
+  return `<h2 class="h">Mã chỉ đọc (Duet, phiên cloud)</h2><div class="card">
+    <div class="hint" style="margin-bottom:8px">Cho trợ lý khác đọc tình hình: dự án, mốc, nhật ký, báo cáo, Kho ý, bản tin mới nhất. Mã này <b>không ghi được gì</b>, thu hồi lúc nào cũng được.</div>
+    ${RDT.tok?`<div class="row" style="gap:6px"><input class="inp" id="rdTok" readonly value="${esc(RDT.tok)}" style="flex:1;font-family:monospace;font-size:12px"><button class="btn pri" data-act="rdCopy">📋 Chép mã</button></div>
+      <div class="hint" style="margin-top:8px">Mã chỉ hiện một lần. Cách đọc: gửi POST tới địa chỉ dưới, header <b>apikey</b> là khoá publishable, thân <code>{"p_token":"&lt;mã&gt;"}</code>.</div><pre class="clcmd">${esc(ep)}</pre>`
+    :`<div class="row"><span>${RDT.has?'✅ Đã có mã, tạo '+ago(RDT.at):'Chưa có mã.'}</span><span class="spacer"></span>${RDT.has?'<button class="btn" data-act="rdRevoke">Thu hồi</button>':''}<button class="btn ${RDT.has?'':'pri'}" data-act="rdToken">${RDT.has?'Tạo mã mới':'Tạo mã'}</button></div>`}</div>`}
+async function rdLoad(){const {data,error}=await sb.from('read_tokens').select('created_at').maybeSingle();RDT.has=!!data;RDT.at=data?.created_at;RDT.err=error?.message||'';if(YTD?.claude)renderClDlg()}
 const clHex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 function clCard(p){const c=p.cl;
   if(!p.claude)return `<div class="card"><b>🤖 Claude Code</b><div class="hint" style="margin-top:6px">Chưa gắn. Làm dự án này với Claude Code trên Mac rồi bấm <a data-act="clOpen" style="cursor:pointer;text-decoration:underline">🤖 Claude Code</a> để gắn, tiến độ sẽ tự cập nhật.</div></div>`;
@@ -2957,6 +2967,15 @@ function clCard(p){const c=p.cl;
     ${p.clog?.length?`<details style="margin-top:8px"><summary class="hint" style="cursor:pointer">Nhật ký (${p.clog.length})</summary>${p.clog.slice(0,10).map(l=>`<div style="font-size:12.5px;margin-top:6px"><span class="muted">${dm(l.d)}</span> ${esc(l.t)}</div>`).join('')}</details>`:''}</div>`}
 Object.assign(ACT,{
   clOpen:()=>openClaude(),
+  rdToken:async()=>{if(!USER)return toast('Đăng nhập app (☁) trước');if(RDT.has&&!confirm('Tạo mã mới thì mã chỉ đọc cũ hết dùng được. Tiếp tục?'))return;
+    const tok='rd_'+clHex(crypto.getRandomValues(new Uint8Array(32))),h=clHex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(tok)));
+    const {error}=await sb.from('read_tokens').upsert({user_id:USER.id,token_hash:h,created_at:new Date().toISOString()});
+    if(error){RDT.err=error.message;renderClDlg();return toast('Không tạo được mã: '+error.message)}
+    RDT={has:true,at:new Date().toISOString(),tok};renderClDlg()},
+  rdRevoke:async()=>{if(!confirm('Thu hồi mã chỉ đọc? Ai đang dùng mã này sẽ không đọc được nữa.'))return;
+    const {error}=await sb.from('read_tokens').delete().eq('user_id',USER.id);if(error)return toast('Không thu hồi được: '+error.message);
+    RDT={has:false};renderClDlg();toast('Đã thu hồi mã chỉ đọc')},
+  rdCopy:()=>{const el=document.getElementById('rdTok');navigator.clipboard.writeText(el.value).then(()=>toast('Đã chép mã chỉ đọc'),()=>{el.select();toast('Bấm ⌘C để chép')})},
   clToken:async()=>{if(!USER)return toast('Đăng nhập app (☁) trước');if(CLT.has&&!confirm('Tạo mã mới thì mã cũ trên máy Mac hết dùng được. Tiếp tục?'))return;
     const tok='bv_'+clHex(crypto.getRandomValues(new Uint8Array(32))),h=clHex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(tok)));
     const {error}=await sb.from('claude_tokens').upsert({user_id:USER.id,token_hash:h,created_at:new Date().toISOString()});

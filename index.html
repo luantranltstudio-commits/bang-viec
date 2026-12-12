@@ -578,7 +578,10 @@ kbd{font:11px ui-monospace,monospace;background:#f3f4f6;border:1px solid #e5e7eb
 .nw-ck svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;opacity:.2}.rd .nw-ck{border-color:currentColor}.rd .nw-ck svg{opacity:1}
 .nw-kb{position:absolute;right:14px;top:52px;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:#fff;display:grid;place-items:center;padding:0;font-size:14px;filter:grayscale(1);opacity:.55}
 .nw-du{position:absolute;right:14px;top:90px;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:#fff;display:grid;place-items:center;padding:0;font-size:13px;opacity:.55}.nw-du:hover{opacity:1}.nw-du.on{opacity:1;border-color:#6366f1;background:#eef2ff}
-.nw-it{min-height:128px}.kho-du{color:#4f46e5;font-weight:700;margin-left:6px;text-transform:none;letter-spacing:0}
+.nw-it{min-height:166px}.nw-fs{position:absolute;right:14px;top:128px;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:#fff;display:grid;place-items:center;padding:0;font-size:13px;opacity:.55}.nw-fs:hover{opacity:1}.nw-fs.on{opacity:1;border-color:#dc2626;background:#fef2f2}
+.nw-sc{display:inline-block;font-size:12px;font-weight:800;color:#dc2626;background:#fef2f2;border-radius:6px;padding:1px 6px;margin-right:6px;vertical-align:2px}
+.nw-ang{font-size:13.5px;line-height:1.5;margin:0 0 6px;color:#111827}.nw-warn{font-size:13px;line-height:1.5;margin:0 0 7px;color:#b45309;background:#fffbeb;border-radius:6px;padding:4px 8px}
+.kho-fs{color:#dc2626;font-weight:700;margin-left:6px;text-transform:none;letter-spacing:0}.kho-du{color:#4f46e5;font-weight:700;margin-left:6px;text-transform:none;letter-spacing:0}
 .nw-kb:hover{opacity:1;filter:none}.nw-kb.on{filter:none;opacity:1;border-color:#f59e0b;background:#fef3c7}
 .kho{max-width:900px}.kho-f{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
 .kho-it{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
@@ -2868,6 +2871,7 @@ function clOps(ops){const out=[],D=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')?s:'',str=(
     case 'vcProject':{out.push(vcPut(o));break}
     case 'vcAlert':{out.push(vcAlertPut(o));break}
     case 'khoAdd':{out.push(khoPut(o));break}
+    case 'khoFs':{const k=khoCfg().items.find(x=>x.src===o.src||x.id===o.id);if(k&&k.fs&&['done','err'].includes(o.st)){k.fs.st=o.st;k.fs.msg=clStr(o.msg||'',200);k.fs.done=new Date().toISOString();out.push('🎬 Fact Studio: '+o.st)}break}
     case 'vcDel':{out.push(vcDelOp(o));break}
     case 'addIdea':{if(!p){nf();break}const t=str(o.text||o.title,500);if(!t)break;const k=/^q/.test(o.kind||'')?'q':'i';
       if(!(p.ideas||[]).some(x=>clN(x.t)===clN(t)))(p.ideas=p.ideas||[]).unshift({id:uid(),t,k,done:false,at:TODAY});touch(p);out.push((k==='q'?'❓ ':'💡 ')+t);break}
@@ -3091,7 +3095,9 @@ function nwPutDay(o){const N=newsCfg(),d=/^\d{4}-\d\d-\d\d$/.test(o.date||'')?o.
     let t=nwTop(s.topic||s.id)||nwTop(s.name);if(!t){const nm=str(s.name||s.topic,60);if(!nm)return null;t=nwNew(nm)}
     return {topic:t.id,summary:str(s.summary,300),
       markers:(Array.isArray(s.markers)?s.markers:[]).slice(0,8).map(m=>({label:str(m?.label,40),value:str(m?.value,40),change:str(m?.change,20),dir:m?.dir==='up'||m?.dir==='down'?m.dir:''})).filter(m=>m.label&&m.value),
-      items:(Array.isArray(s.items)?s.items:[]).slice(0,10).map((i,k)=>({id:t.id+':'+k,tag:str(i?.tag,30),title:str(i?.title,200),body:str(i?.body,700),impact:str(i?.impact,300),source:str(i?.source,60),url:url(i?.url),hot:!!i?.hot})).filter(i=>i.title)}}).filter(Boolean);
+      items:(Array.isArray(s.items)?s.items:[]).slice(0,10).map((i,k)=>{const x={id:t.id+':'+k,tag:str(i?.tag,30),title:str(i?.title,200),body:str(i?.body,700),impact:str(i?.impact,300),source:str(i?.source,60),url:url(i?.url),hot:!!i?.hot};
+        const ss=(Array.isArray(i?.sources)?i.sources:[]).slice(0,4).map(z=>({t:str(z?.t||z?.name,60),u:url(z?.u||z?.url)})).filter(z=>z.u);if(ss.length){x.srcs=ss;if(!x.url){x.url=ss[0].u;x.source=ss[0].t}}
+        const sc=+i?.score;if(sc>=0&&sc<=10)x.score=Math.round(sc);if(i?.angle)x.angle=str(i.angle,400);if(i?.warn)x.warn=str(i.warn,400);return x}).filter(i=>i.title)}}).filter(Boolean);
   if(!sec.length)return '⚠ bản tin trống';
   N.days[d]={date:d,at:str(o.at||o.generated,20),overview:str(o.overview,1200),sec};
   const keep=Object.keys(N.days).sort().reverse().slice(0,NW_KEEP);Object.keys(N.days).forEach(k=>{if(!keep.includes(k))delete N.days[k]});
@@ -3124,12 +3130,14 @@ function vNews(){const N=newsCfg(),ds=nwDs();if(!ds.includes(UI.nd))UI.nd=ds[0];
   const tName=id=>nwTop(id)?.name||id;
   const item=(it,c,showTopic)=>{const on=r.has(it.id);return `<div class="nw-it ${on?'rd':''}">
     ${showTopic||it.hot?`<div class="nw-tag" style="color:${c}">${showTopic?esc(tName(it.topic))+(it.tag?' · '+esc(it.tag):''):''}${it.hot&&!showTopic?'<span class="st">★ đáng chú ý</span>':''}</div>`:''}
-    <h4>${esc(it.title)}</h4>${it.body?`<p>${esc(it.body)}</p>`:''}
-    ${it.impact?`<div class="im" style="border-color:${c}"><b>${it.topic==='am-thanh'?'Với mình':'Ý nghĩa'}:</b> ${esc(nwImp(it.impact))}</div>`:''}
-    ${it.url?`<div class="sr">Nguồn: <a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.source||'link')}</a></div>`:''}
+    <h4>${it.score!=null?`<span class="nw-sc" title="Điểm hot">🔥 ${it.score}</span>`:''}${esc(it.title)}</h4>${it.body?`<p>${esc(it.body)}</p>`:''}
+    ${it.impact?`<div class="im" style="border-color:${c}"><b>${it.topic==='am-thanh'?'Với mình':/^hot-news/.test(it.topic)?'Bài học làm nhạc':'Ý nghĩa'}:</b> ${esc(nwImp(it.impact))}</div>`:''}
+    ${it.angle?`<div class="nw-ang"><b>🎬 Góc kể:</b> ${esc(it.angle)}</div>`:''}${it.warn?`<div class="nw-warn">⚠ ${esc(it.warn)}</div>`:''}
+    ${it.srcs?.length?`<div class="sr">Nguồn: ${it.srcs.map(z=>`<a href="${esc(z.u)}" target="_blank" rel="noopener">${esc(z.t||'link')}</a>`).join(' · ')}</div>`:it.url?`<div class="sr">Nguồn: <a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.source||'link')}</a></div>`:''}
     <button class="nw-ck" style="color:${c}" data-act="nwRead" data-id="${esc(it.id)}" aria-pressed="${on}" aria-label="Đánh dấu đã đọc"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
     ${(k=>`<button class="nw-kb ${k?'on':''}" data-act="khoNews" data-id="${esc(it.id)}" data-t="${esc(it.topic)}" title="${k?'Đã lưu vào Kho ý · bấm để bỏ':'Lưu ý này vào Kho ý (dùng khi lên plan, định hướng sản phẩm)'}" aria-pressed="${!!k}">💡</button>
-    <button class="nw-du ${k?.duet?'on':''}" data-act="nwDuet" data-id="${esc(it.id)}" data-t="${esc(it.topic)}" title="${k?.duet?'Đã gửi Duet · bấm để gửi lại':'Gửi bài này cho Claude Duet để bàn tiếp'}">📤</button>`)(khoHas(d+':'+it.id))}</div>`};
+    <button class="nw-du ${k?.duet?'on':''}" data-act="nwDuet" data-id="${esc(it.id)}" data-t="${esc(it.topic)}" title="${k?.duet?'Đã gửi Duet · bấm để gửi lại':'Gửi bài này cho Claude Duet để bàn tiếp'}">📤</button>
+    <button class="nw-fs ${k?.fs?'on':''}" data-act="nwFS" data-id="${esc(it.id)}" data-t="${esc(it.topic)}" title="${k?.fs?(k.fs.st==='done'?'Đã vào Fact Studio':k.fs.st==='err'?'Lỗi: '+(k.fs.msg||'')+' · bấm để gửi lại':'Đang chờ máy Mac chuyển sang Fact Studio'):'Gửi tin này sang Fact Studio làm content'}">🎬</button>`)(khoHas(d+':'+it.id))}</div>`};
   const secs=day.sec.filter(s=>!tab||s.topic===tab),hot=tab?[]:nwItems(day).filter(x=>x.hot),un=l=>l.filter(x=>!r.has(x.id)).length;
   const prog=day.sec.map(s=>{const n=s.items.length,k=n-un(s.items);
     return `<div class="r" data-act="nwTab" data-v="${esc(s.topic)}" title="Xem riêng mục này"><span>${esc(tName(s.topic))}</span><span class="b"><i style="width:${n?k/n*100:0}%;background:${nwCol(s.topic)}"></i></span><span class="n">${k}/${n}</span></div>`}).join('');
@@ -3167,6 +3175,7 @@ const khoHas=src=>khoCfg().items.find(x=>x.src===src);
 function khoPut(o){const K=khoCfg(),str=clStr,t=str(o.title,300);if(!t)return '⚠ ý trống';
   const x={id:uid(),src:str(o.src||'',80),at:new Date().toISOString(),title:t,body:str(o.body||'',1500),impact:str(nwImp(o.impact),800),
     url:/^https?:\/\//i.test(o.url||'')?str(o.url,600):'',source:str(o.source||'',80),topic:str(o.topic||'',60),tag:str(o.tag||'',60),date:str(o.date||TODAY,10),note:str(o.note||'',2000),proj:str(o.proj||'',40)};
+  if(Array.isArray(o.srcs)&&o.srcs.length)x.srcs=o.srcs.slice(0,4);if(o.score!=null)x.score=o.score;if(o.angle)x.angle=str(o.angle,400);if(o.warn)x.warn=str(o.warn,400);
   if(x.src&&khoHas(x.src))return '💡 đã có trong kho';K.items.unshift(x);return '💡 kho: '+t.slice(0,60)}
 function vKho(){const K=khoCfg(),f=UI.kf||'',P=S.projects.filter(p=>p.status!=='done'),pn=id=>S.projects.find(p=>p.id===id)?.name,
   tps=[...new Set(K.items.map(x=>x.topic).filter(Boolean))],tn=t=>nwTop(t)?.name||t,
@@ -3174,7 +3183,7 @@ function vKho(){const K=khoCfg(),f=UI.kf||'',P=S.projects.filter(p=>p.status!=='
   const chip=(v,lb,n)=>`<button class="tg sm ${f===v?'on':''}" data-act="khoF" data-v="${esc(v)}">${lb} <span class="c">${n}</span></button>`;
   const fl=`<div class="kho-f">${chip('','Tất cả',K.items.length)}${chip('__new','Chưa xử lý',K.items.filter(x=>!x.proj&&!x.note).length)}${tps.map(t=>chip(t,esc(tn(t)),K.items.filter(x=>x.topic===t).length)).join('')}${[...new Set(K.items.map(x=>x.proj).filter(Boolean))].map(id=>chip('p:'+id,'▸ '+esc(pn(id)||'dự án đã xoá'),K.items.filter(x=>x.proj===id).length)).join('')}</div>`;
   const card=x=>`<div class="kho-it">
-    <div class="kt" style="color:${x.topic?nwCol(x.topic):'#b45309'}">${x.topic?esc(tn(x.topic))+(x.tag?' · '+esc(x.tag):''):'Ý tự ghi'} · ${esc(nwFmt(x.date||TODAY))}${x.duet?'<span class="kho-du">📤 đã gửi Duet</span>':''}</div>
+    <div class="kt" style="color:${x.topic?nwCol(x.topic):'#b45309'}">${x.topic?esc(tn(x.topic))+(x.tag?' · '+esc(x.tag):''):'Ý tự ghi'} · ${esc(nwFmt(x.date||TODAY))}${x.duet?'<span class="kho-du">📤 đã gửi Duet</span>':''}${x.fs?`<span class="kho-fs">🎬 ${x.fs.st==='done'?'đã vào Fact Studio':x.fs.st==='err'?'lỗi gửi Fact Studio':'chờ gửi Fact Studio'}</span>`:''}</div>
     ${x.src||x.body||x.impact?`<h4>${esc(x.title)}</h4>`:`<h4><input data-kho="${x.id}" data-k="title" value="${esc(x.title)}" placeholder="Ý chính" aria-label="Ý chính"></h4>`}
     ${x.body?`<p>${esc(x.body)}</p>`:''}${x.impact?`<div class="im"><b>Với mình:</b> ${esc(x.impact)}</div>`:''}
     <div class="kr"><textarea data-kho="${x.id}" data-k="note" placeholder="Ý của tui: dùng vào đâu, cho sản phẩm nào, việc cần làm…" aria-label="Ghi chú">${esc(x.note||'')}</textarea>
@@ -3194,6 +3203,10 @@ Object.assign(ACT,{
     const it=nwItems(N.days[d]).find(x=>x.id===el.dataset.id);if(!it)return;
     khoPut({...it,topic:it.topic||el.dataset.t,src,date:d});save();renderAll();toast('💡 Đã lưu vào Kho ý')},
   khoF:el=>{UI.kf=el.dataset.v;renderAll()},
+  nwFS:el=>{const N=newsCfg(),d=UI.nd,src=d+':'+el.dataset.id,it=nwItems(N.days[d]).find(x=>x.id===el.dataset.id);if(!it)return;
+    let k=khoHas(src);if(!k){khoPut({...it,topic:it.topic||el.dataset.t,src,date:d});k=khoHas(src)}if(!k)return;
+    if(k.fs?.st==='done'&&!confirm('Tin này đã vào Fact Studio. Gửi lại?'))return;
+    k.fs={at:new Date().toISOString(),st:'wait'};save();renderAll();toast('🎬 Đã gửi · máy Mac sẽ chuyển sang Fact Studio trong khoảng 1 phút')},
   nwDuet:async el=>{const N=newsCfg(),d=UI.nd,src=d+':'+el.dataset.id,it=nwItems(N.days[d]).find(x=>x.id===el.dataset.id);if(!it)return;
     let k=khoHas(src);if(!k){khoPut({...it,topic:it.topic||el.dataset.t,src,date:d});k=khoHas(src)}if(k)k.duet=new Date().toISOString();save();renderAll();
     const txt=`📰 Tui gửi bài này, ông đọc rồi bàn tiếp với tui nhé (LTA Manager · Tin tức ${nwFmt(d)}):\n\n${it.title}\n${it.body||''}${it.impact?'\nVới mình: '+nwImp(it.impact):''}${it.url?'\nNguồn: '+(it.source?it.source+' · ':'')+it.url:''}`;

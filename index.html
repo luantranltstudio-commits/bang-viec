@@ -2999,18 +2999,39 @@ let sb=null,USER=null;const SYNC={state:'local',msg:'',timer:null,last:null,dirt
 function syncBadge(){return ({local:'💾 Chỉ lưu trên máy này',saving:'⏳ Đang lưu…',ok:'☁ Đã đồng bộ'+(USER?' · '+esc(USER.email):''),err:'⚠ Chưa đồng bộ được, đã lưu tạm trên máy'})[SYNC.state]+(SYNC.state==='err'&&SYNC.msg?` <span class="hint">(${esc(SYNC.msg)})</span>`:'')}
 function setSync(st,msg=''){SYNC.state=st;SYNC.msg=msg;const el=document.getElementById('syncSt');if(el)el.innerHTML=syncBadge()}
 function pushSoon(){if(!USER)return;SYNC.dirty=true;setSync('saving');clearTimeout(SYNC.timer);SYNC.timer=setTimeout(push,800)}
-async function push(){if(!USER)return;if(!SYNC.loaded){cloudPull();return}  // chưa tải bản trên mây thì không được ghi đè
+// Gộp 3 chiều: b = bản đã đồng bộ lần cuối, l = máy này, r = trên mây. Bên nào không đổi so với b thì lấy bên kia;
+// cả hai cùng đổi: object gộp từng khoá, mảng có id gộp theo id, còn lại ưu tiên máy này.
+let BASE=null;const isObjV=v=>v&&typeof v==='object'&&!Array.isArray(v),jEq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function merge3(b,l,r){if(jEq(l,b))return r;if(jEq(r,b)||jEq(l,r))return l;
+  if(isObjV(l)&&isObjV(r)){const o={},bb=isObjV(b)?b:{};new Set([...Object.keys(r),...Object.keys(l)]).forEach(k=>{const v=merge3(bb[k],l[k],r[k]);if(v!==undefined)o[k]=v});return o}
+  if(Array.isArray(l)&&Array.isArray(r)&&[...l,...r].every(x=>isObjV(x)&&x.id!=null)){
+    const bm=new Map((Array.isArray(b)?b:[]).filter(isObjV).map(x=>[x.id,x])),lm=new Map(l.map(x=>[x.id,x])),rm=new Map(r.map(x=>[x.id,x])),out=[];
+    [...r.map(x=>x.id),...l.map(x=>x.id).filter(id=>!rm.has(id))].forEach(id=>{const bi=bm.get(id),li=lm.get(id),ri=rm.get(id);
+      if(bi&&(!li||!ri)){const o=li||ri;if(!jEq(o,bi))out.push(o);return}  // một bên xoá: giữ nếu bên kia đã sửa
+      out.push(li&&ri?merge3(bi,li,ri):(li||ri))});return out}
+  return l}
+async function push(n=0){if(!USER)return;if(!SYNC.loaded){cloudPull();return}  // chưa tải bản trên mây thì không được ghi đè
   if(SYNC.cloudN>=4&&S.projects.length<SYNC.cloudN/2&&!confirm(`Bản trên mây có ${SYNC.cloudN} dự án, máy này chỉ còn ${S.projects.length}. Ghi đè lên mây? (Bấm Huỷ nếu không chắc: dữ liệu trên mây được giữ nguyên.)`)){SYNC.dirty=false;SYNC.loaded=false;SYNC.last=null;cloudPull();return}
   const ts=new Date().toISOString();
-  const {error}=await sb.from('boards').upsert({user_id:USER.id,data:S,updated_at:ts});
+  // Chỉ ghi khi bản trên mây vẫn là bản máy này tải lần cuối; máy khác đã ghi trước thì tải về, gộp rồi ghi lại (tránh đè mất dữ liệu)
+  let q=sb.from('boards').update({data:S,updated_at:ts}).eq('user_id',USER.id);if(SYNC.last)q=q.eq('updated_at',SYNC.last);
+  const {data:rows,error}=await q.select('updated_at');
   if(error){setSync('err',error.message);clearTimeout(SYNC.timer);SYNC.timer=setTimeout(push,15000);return}
-  SYNC.last=ts;SYNC.dirty=false;SYNC.cloudN=S.projects.length;localStorage.setItem(KEY+'-synced',ts);setSync('ok')}
+  if(!rows||!rows.length){
+    const {data:cur,error:e2}=await sb.from('boards').select('data,updated_at').eq('user_id',USER.id).maybeSingle();
+    if(e2){setSync('err',e2.message);clearTimeout(SYNC.timer);SYNC.timer=setTimeout(push,15000);return}
+    if(!cur){const {error:e3}=await sb.from('boards').upsert({user_id:USER.id,data:S,updated_at:ts});if(e3){setSync('err',e3.message);return}}
+    else{if(n>=3){setSync('err','máy khác đang ghi liên tục, thử lại sau');clearTimeout(SYNC.timer);SYNC.timer=setTimeout(push,15000);return}
+      S=merge3(BASE?JSON.parse(BASE):cur.data,S,cur.data);migrate();localStorage.setItem(KEY,JSON.stringify(S));
+      SYNC.last=cur.updated_at;BASE=JSON.stringify(cur.data);const a=document.activeElement;if(!DR&&!(a&&/INPUT|TEXTAREA/.test(a.tagName)))renderAll();
+      return push(n+1)}}
+  BASE=JSON.stringify(S);SYNC.last=ts;SYNC.dirty=false;SYNC.cloudN=S.projects.length;localStorage.setItem(KEY+'-synced',ts);setSync('ok')}
 async function cloudPull(){if(!USER||(SYNC.dirty&&SYNC.loaded))return;
   const {data,error}=await sb.from('boards').select('data,updated_at').eq('user_id',USER.id).maybeSingle();
   if(error){setSync('err',error.message);return}
   if(!data){SYNC.loaded=true;await push();return}
   const first=!SYNC.loaded;SYNC.loaded=true;SYNC.dirty=false;SYNC.cloudN=(data.data?.projects||[]).length;
-  if(first||Date.parse(data.updated_at)!==Date.parse(SYNC.last||0)){PURGED=false;S=data.data;migrate();localStorage.setItem(KEY,JSON.stringify(S));
+  if(first||Date.parse(data.updated_at)!==Date.parse(SYNC.last||0)){PURGED=false;S=data.data;BASE=JSON.stringify(data.data);migrate();localStorage.setItem(KEY,JSON.stringify(S));
     SYNC.last=data.updated_at;localStorage.setItem(KEY+'-synced',data.updated_at);const a=document.activeElement;if(!DR&&!(a&&/INPUT|TEXTAREA/.test(a.tagName)))renderAll()}
   if(PURGED){PURGED=false;pushSoon();return}
   setSync('ok');clFetch()}

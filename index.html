@@ -577,6 +577,8 @@ kbd{font:11px ui-monospace,monospace;background:#f3f4f6;border:1px solid #e5e7eb
 .nw-ck{position:absolute;right:14px;top:14px;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:#fff;display:grid;place-items:center;padding:0}
 .nw-ck svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;opacity:.2}.rd .nw-ck{border-color:currentColor}.rd .nw-ck svg{opacity:1}
 .nw-kb{position:absolute;right:14px;top:52px;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:#fff;display:grid;place-items:center;padding:0;font-size:14px;filter:grayscale(1);opacity:.55}
+.nw-du{position:absolute;right:14px;top:90px;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:#fff;display:grid;place-items:center;padding:0;font-size:13px;opacity:.55}.nw-du:hover{opacity:1}.nw-du.on{opacity:1;border-color:#6366f1;background:#eef2ff}
+.nw-it{min-height:128px}.kho-du{color:#4f46e5;font-weight:700;margin-left:6px;text-transform:none;letter-spacing:0}
 .nw-kb:hover{opacity:1;filter:none}.nw-kb.on{filter:none;opacity:1;border-color:#f59e0b;background:#fef3c7}
 .kho{max-width:900px}.kho-f{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
 .kho-it{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
@@ -3105,7 +3107,8 @@ function vNews(){const N=newsCfg(),ds=nwDs();if(!ds.includes(UI.nd))UI.nd=ds[0];
     ${it.impact?`<div class="im" style="border-color:${c}"><b>${it.topic==='am-thanh'?'Với mình':'Ý nghĩa'}:</b> ${esc(nwImp(it.impact))}</div>`:''}
     ${it.url?`<div class="sr">Nguồn: <a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.source||'link')}</a></div>`:''}
     <button class="nw-ck" style="color:${c}" data-act="nwRead" data-id="${esc(it.id)}" aria-pressed="${on}" aria-label="Đánh dấu đã đọc"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
-    ${(k=>`<button class="nw-kb ${k?'on':''}" data-act="khoNews" data-id="${esc(it.id)}" data-t="${esc(it.topic)}" title="${k?'Đã lưu vào Kho ý · bấm để bỏ':'Lưu ý này vào Kho ý (dùng khi lên plan, định hướng sản phẩm)'}" aria-pressed="${!!k}">💡</button>`)(khoHas(d+':'+it.id))}</div>`};
+    ${(k=>`<button class="nw-kb ${k?'on':''}" data-act="khoNews" data-id="${esc(it.id)}" data-t="${esc(it.topic)}" title="${k?'Đã lưu vào Kho ý · bấm để bỏ':'Lưu ý này vào Kho ý (dùng khi lên plan, định hướng sản phẩm)'}" aria-pressed="${!!k}">💡</button>
+    <button class="nw-du ${k?.duet?'on':''}" data-act="nwDuet" data-id="${esc(it.id)}" data-t="${esc(it.topic)}" title="${k?.duet?'Đã gửi Duet · bấm để gửi lại':'Gửi bài này cho Claude Duet để bàn tiếp'}">📤</button>`)(khoHas(d+':'+it.id))}</div>`};
   const secs=day.sec.filter(s=>!tab||s.topic===tab),hot=tab?[]:nwItems(day).filter(x=>x.hot),un=l=>l.filter(x=>!r.has(x.id)).length;
   const prog=day.sec.map(s=>{const n=s.items.length,k=n-un(s.items);
     return `<div class="r" data-act="nwTab" data-v="${esc(s.topic)}" title="Xem riêng mục này"><span>${esc(tName(s.topic))}</span><span class="b"><i style="width:${n?k/n*100:0}%;background:${nwCol(s.topic)}"></i></span><span class="n">${k}/${n}</span></div>`}).join('');
@@ -3150,7 +3153,7 @@ function vKho(){const K=khoCfg(),f=UI.kf||'',P=S.projects.filter(p=>p.status!=='
   const chip=(v,lb,n)=>`<button class="tg sm ${f===v?'on':''}" data-act="khoF" data-v="${esc(v)}">${lb} <span class="c">${n}</span></button>`;
   const fl=`<div class="kho-f">${chip('','Tất cả',K.items.length)}${chip('__new','Chưa xử lý',K.items.filter(x=>!x.proj&&!x.note).length)}${tps.map(t=>chip(t,esc(tn(t)),K.items.filter(x=>x.topic===t).length)).join('')}${[...new Set(K.items.map(x=>x.proj).filter(Boolean))].map(id=>chip('p:'+id,'▸ '+esc(pn(id)||'dự án đã xoá'),K.items.filter(x=>x.proj===id).length)).join('')}</div>`;
   const card=x=>`<div class="kho-it">
-    <div class="kt" style="color:${x.topic?nwCol(x.topic):'#b45309'}">${x.topic?esc(tn(x.topic))+(x.tag?' · '+esc(x.tag):''):'Ý tự ghi'} · ${esc(nwFmt(x.date||TODAY))}</div>
+    <div class="kt" style="color:${x.topic?nwCol(x.topic):'#b45309'}">${x.topic?esc(tn(x.topic))+(x.tag?' · '+esc(x.tag):''):'Ý tự ghi'} · ${esc(nwFmt(x.date||TODAY))}${x.duet?'<span class="kho-du">📤 đã gửi Duet</span>':''}</div>
     ${x.src||x.body||x.impact?`<h4>${esc(x.title)}</h4>`:`<h4><input data-kho="${x.id}" data-k="title" value="${esc(x.title)}" placeholder="Ý chính" aria-label="Ý chính"></h4>`}
     ${x.body?`<p>${esc(x.body)}</p>`:''}${x.impact?`<div class="im"><b>Với mình:</b> ${esc(x.impact)}</div>`:''}
     <div class="kr"><textarea data-kho="${x.id}" data-k="note" placeholder="Ý của tui: dùng vào đâu, cho sản phẩm nào, việc cần làm…" aria-label="Ghi chú">${esc(x.note||'')}</textarea>
@@ -3170,6 +3173,11 @@ Object.assign(ACT,{
     const it=nwItems(N.days[d]).find(x=>x.id===el.dataset.id);if(!it)return;
     khoPut({...it,topic:it.topic||el.dataset.t,src,date:d});save();renderAll();toast('💡 Đã lưu vào Kho ý')},
   khoF:el=>{UI.kf=el.dataset.v;renderAll()},
+  nwDuet:async el=>{const N=newsCfg(),d=UI.nd,src=d+':'+el.dataset.id,it=nwItems(N.days[d]).find(x=>x.id===el.dataset.id);if(!it)return;
+    let k=khoHas(src);if(!k){khoPut({...it,topic:it.topic||el.dataset.t,src,date:d});k=khoHas(src)}if(k)k.duet=new Date().toISOString();save();renderAll();
+    const txt=`📰 Tui gửi bài này, ông đọc rồi bàn tiếp với tui nhé (LTA Manager · Tin tức ${nwFmt(d)}):\n\n${it.title}\n${it.body||''}${it.impact?'\nVới mình: '+nwImp(it.impact):''}${it.url?'\nNguồn: '+(it.source?it.source+' · ':'')+it.url:''}`;
+    if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:it.title,text:txt});return}catch(e){if(e.name==='AbortError')return}}
+    try{await navigator.clipboard.writeText(txt);toast('📤 Đã chép bài, dán vào Claude Duet là xong')}catch(e){prompt('Chép đoạn này dán vào Claude Duet:',txt)}},
   khoNew:()=>{khoCfg().items.unshift({id:uid(),src:'',at:new Date().toISOString(),title:'',body:'',impact:'',url:'',source:'',topic:'',tag:'',date:TODAY,note:'',proj:''});UI.kf='';save();renderAll();setTimeout(()=>document.querySelector('[data-kho][data-k="title"]')?.focus(),50)},
   khoDel:el=>{const K=khoCfg();if(!confirm('Xoá ý này khỏi kho?'))return;K.items=K.items.filter(x=>x.id!==el.dataset.id);save();renderAll()},
 });

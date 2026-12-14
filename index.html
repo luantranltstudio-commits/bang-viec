@@ -3073,14 +3073,15 @@ Object.assign(ACT,{
 const NW_C=['#e5461f','#5b3df5','#0b6b70','#d97706','#0369a1','#be185d','#4d7c0f','#475569'];
 const NW_DEF=()=>[
   {id:'am-thanh',name:'Ngành âm thanh',c:'#e5461f',on:true,req:'Gom theo 6 nhóm (tag đúng tên nhóm): Plugin mới; Sự kiện (giải thưởng, hoạt động âm thanh thế giới); Nghiên cứu mới; Diễn đàn (chủ đề hot về âm thanh, mixing trên Reddit, Gearspace); Thiết bị mới ra mắt; Xu hướng (dự đoán xu hướng mixing, mastering năm mới, tháng mới). Dòng "Với mình" liên hệ plugin LTA, dịch vụ mix, Mix Ready.'},
-  {id:'crypto',name:'Thị trường crypto',c:'#5b3df5',on:true,req:'Giá BTC, ETH, tổng vốn hoá; chính sách, doanh nghiệp, công nghệ. Không khuyên mua bán.'},
-  {id:'kinh-te',name:'Kinh tế thế giới',c:'#0b6b70',on:true,req:'Fed và ngân hàng trung ương, chứng khoán Mỹ, USD, dầu, vàng, Trung Quốc và châu Á, thuế quan.'}];
+  {id:'crypto',name:'Thị trường crypto',c:'#5b3df5',on:true,req:'Giá BTC, ETH, tổng vốn hoá; chính sách, doanh nghiệp, công nghệ. Không khuyên mua bán.'}];
 const NW_KEEP=10;
 let nwTimer=null;
 function newsCfg(){const N=S.news=S.news&&typeof S.news==='object'?S.news:{};
   if(!Array.isArray(N.topics))N.topics=NW_DEF();
   if(!N.days||typeof N.days!=='object'||Array.isArray(N.days))N.days={};
-  if(!N.read||typeof N.read!=='object'||Array.isArray(N.read))N.read={};return N}
+  if(!N.read||typeof N.read!=='object'||Array.isArray(N.read))N.read={};
+  // Chủ đề đã xoá thì bỏ luôn mục đó khỏi các bản tin cũ
+  const ids=new Set(N.topics.map(t=>t.id));Object.values(N.days).forEach(d=>{if(Array.isArray(d?.sec)&&d.sec.some(x=>!ids.has(x.topic)))d.sec=d.sec.filter(x=>ids.has(x.topic))});return N}
 const nwDates=()=>Object.keys(newsCfg().days).sort().reverse();
 const nwDs=()=>{const l=nwDates();if(l.length&&l[0]<TODAY)l.unshift(TODAY);return l};
 function nwTop(r){const T=newsCfg().topics,s=String(r||'');if(!s)return null;return T.find(t=>t.id===s)||T.find(t=>clN(t.name)===clN(s))||T.find(t=>clSame(t.name,s))||null}
@@ -3158,7 +3159,7 @@ Object.assign(ACT,{
   nwTab:el=>{UI.nt=el.dataset.v;renderAll()},
   nwRead:el=>{const N=newsCfg(),d=UI.nd,id=el.dataset.id,s=new Set(N.read[d]||[]);s.has(id)?s.delete(id):s.add(id);N.read[d]=[...s];save();renderAll()},
   nwOn:el=>{const t=nwTop(el.dataset.id);if(!t)return;t.on=t.on===false;save();renderAll()},
-  nwDel:el=>{const t=nwTop(el.dataset.id);if(!t||!confirm('Xoá chủ đề “'+t.name+'”? Bản tin các ngày trước vẫn giữ.'))return;const N=newsCfg();N.topics=N.topics.filter(x=>x!==t);save();renderAll()},
+  nwDel:el=>{const t=nwTop(el.dataset.id);if(!t||!confirm('Xoá chủ đề “'+t.name+'”? Tin của chủ đề này ở các ngày trước cũng bị bỏ.'))return;const N=newsCfg();N.topics=N.topics.filter(x=>x!==t);save();renderAll()},
   nwAdd:()=>{const nm=prompt('Tên chủ đề mới (vd: AI tạo nhạc, Thị trường nhạc Việt):','');if(!nm?.trim())return;nwNew(nm.trim());save();renderAll();
     setTimeout(()=>{const l=document.querySelectorAll('.nw-tp textarea');l[l.length-1]?.focus()},30)},
   nwColor:el=>{const t=nwTop(el.dataset.id);if(!t)return;t.c=NW_C[(NW_C.indexOf(t.c)+1)%NW_C.length];save();renderAll()}});
